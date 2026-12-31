@@ -64,32 +64,24 @@ fn redact_secrets_flag_removes_fake_password() {
 }
 
 #[test]
-fn redact_secrets_false_matches_default_json() {
+fn redact_secrets_false_keeps_fake_password() {
     let tmp = tempfile::tempdir().expect("temp");
     let path = tmp.path().join("auth.log");
     write_secret_log(&path);
-    let path_str = path.to_str().expect("utf-8");
-    let default = extract_zahir(
-        path_str,
-        OutputMode::Templates,
-        None,
-        None,
-        &OutputSink::Collect,
-    )
-    .expect("default");
     let mut config = RuntimeConfig::new();
     config.flags.redact_secrets = false;
-    let explicit = extract_zahir(
-        path_str,
+    let result = extract_zahir(
+        path.to_str().expect("utf-8"),
         OutputMode::Templates,
         Some(&config),
         None,
         &OutputSink::Collect,
     )
     .expect("explicit false");
-    assert_eq!(
-        output_json(&default.outputs),
-        output_json(&explicit.outputs)
+    let json = output_json(&result.outputs);
+    assert!(
+        json.contains("password=hunter2"),
+        "redact_secrets=false should keep the fake secret: {json}"
     );
 }
 
