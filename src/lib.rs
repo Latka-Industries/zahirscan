@@ -41,8 +41,13 @@
 //!
 //! Secret redaction is opt-in (`RuntimeFlags::redact_secrets` or CLI `-s` /
 //! `--redact-secrets`). When enabled, likely secrets in template patterns, examples,
-//! and cheap metadata strings are replaced with `[REDACTED]` at output emission.
-//! Default JSON is unchanged. Path redaction (`-r`) still only rewrites `source`.
+//! nested JSON paths, and cheap metadata strings are replaced with `[REDACTED]` at
+//! output emission. Default JSON is unchanged. Path redaction (`-r`) still only
+//! rewrites `source`.
+//!
+//! JSON templates keep existing one-level `pattern` strings. Nested objects and
+//! arrays may add optional `nested_paths` (dotted keys with examples); the field
+//! is omitted when empty so flat JSON cards stay unchanged.
 //!
 //! # Main Workflow
 //!

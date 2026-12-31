@@ -546,6 +546,7 @@ fn build_markdown_templates(
             pattern,
             count: matching_elements.len(),
             examples,
+            nested_paths: BTreeMap::new(),
         });
     }
 

@@ -158,6 +158,7 @@ fn build_templates_from_groups(
                 pattern: enriched_pattern,
                 count: matching_sentences.len(),
                 examples,
+                nested_paths: BTreeMap::new(),
             })
         })
         .collect();

@@ -227,15 +227,18 @@ pub fn extract_json_templates(
 
             // Extract examples for each dynamic value
             let mut examples: BTreeMap<String, Vec<String>> = BTreeMap::new();
+            let mut nested_paths: BTreeMap<String, Vec<String>> = BTreeMap::new();
 
             for obj in matching_objects.iter().take(config.max_sample_lines) {
                 extract_json_examples(obj, &mut examples, config, headers.as_ref());
+                collect_json_nested_paths(obj, "", 1, headers.as_ref(), &mut nested_paths, config);
             }
 
             Template {
                 pattern,
                 count: matching_objects.len(),
                 examples,
+                nested_paths,
             }
         })
         .collect();
@@ -541,5 +544,138 @@ fn add_example_value(
 
     if !entry.contains(&value_str) && entry.len() < config.max_examples_per_placeholder {
         entry.push(value_str);
+    }
+}
+
+/// Maximum nesting depth for optional JSON `nested_paths` (1-based, same scale as `json_metadata.max_depth`).
+const JSON_NESTED_MAX_DEPTH: usize = 4;
+/// Cap on distinct nested paths per template so wide documents stay bounded.
+const JSON_NESTED_MAX_PATHS: usize = 64;
+
+/// True when `path` is below the record root (`user.name`, `tags[]`, `orders[].sku`).
+fn is_nested_json_path(path: &str) -> bool {
+    path.contains('.') || path.contains("[]")
+}
+
+/// Join a parent path and object key (`user` + `name` → `user.name`).
+fn json_nested_child_path(prefix: &str, key: &str) -> String {
+    if prefix.is_empty() {
+        key.to_string()
+    } else {
+        format!("{prefix}.{key}")
+    }
+}
+
+/// Array-item path (`tags` → `tags[]`; object fields then use `orders[].sku`).
+fn json_nested_array_item_path(prefix: &str) -> String {
+    format!("{prefix}[]")
+}
+
+/// Format a nested-path example without Rust `Debug` (scalars stay literal; containers collapse).
+fn format_nested_example(value: &Value) -> String {
+    match value {
+        Value::String(s) => s.clone(),
+        Value::Number(n) => n.to_string(),
+        Value::Bool(b) => b.to_string(),
+        Value::Null => "null".to_string(),
+        Value::Array(_) | Value::Object(_) => format_json_value(value),
+    }
+}
+
+/// Add a nested-path example if the path/example caps allow it.
+fn add_nested_example(
+    path: &str,
+    value_str: &str,
+    nested_paths: &mut BTreeMap<String, Vec<String>>,
+    config: &RuntimeConfig,
+) {
+    if !nested_paths.contains_key(path) && nested_paths.len() >= JSON_NESTED_MAX_PATHS {
+        return;
+    }
+    let entry = nested_paths.entry(path.to_string()).or_default();
+    if !entry.iter().any(|existing| existing == value_str)
+        && entry.len() < config.max_examples_per_placeholder
+    {
+        entry.push(value_str.to_string());
+    }
+}
+
+/// Walk a JSON record and record nested key paths with example values.
+///
+/// Top-level keys stay on the existing `pattern` / `examples` fields. Nested objects
+/// are recursed; arrays of objects use `[]` segments. Depth is capped at
+/// [`JSON_NESTED_MAX_DEPTH`].
+fn collect_json_nested_paths(
+    value: &Value,
+    prefix: &str,
+    depth: usize,
+    headers: Option<&Vec<String>>,
+    nested_paths: &mut BTreeMap<String, Vec<String>>,
+    config: &RuntimeConfig,
+) {
+    if depth > JSON_NESTED_MAX_DEPTH {
+        return;
+    }
+
+    match value {
+        Value::Object(map) => {
+            if map.is_empty() {
+                if is_nested_json_path(prefix) {
+                    add_nested_example(prefix, "{}", nested_paths, config);
+                }
+                return;
+            }
+            let mut keys: Vec<&String> = map.keys().collect();
+            keys.sort();
+            for key in keys {
+                let child = map
+                    .get(key)
+                    .expect("key from sorted_keys derived from map.keys()");
+                let path = json_nested_child_path(prefix, key);
+                visit_json_nested_child(child, &path, depth, headers, nested_paths, config);
+            }
+        }
+        Value::Array(arr) => {
+            if prefix.is_empty() {
+                // Array-of-arrays record: treat cells like top-level keys.
+                for (idx, child) in arr.iter().enumerate() {
+                    let key = get_array_key(idx, headers);
+                    let path = json_nested_child_path(prefix, &key);
+                    visit_json_nested_child(child, &path, depth, headers, nested_paths, config);
+                }
+                return;
+            }
+            if arr.is_empty() {
+                add_nested_example(prefix, "[]", nested_paths, config);
+                return;
+            }
+            let item_path = json_nested_array_item_path(prefix);
+            for child in arr {
+                visit_json_nested_child(child, &item_path, depth, headers, nested_paths, config);
+            }
+        }
+        _ => {}
+    }
+}
+
+/// Visit one child while collecting nested JSON paths.
+fn visit_json_nested_child(
+    child: &Value,
+    path: &str,
+    parent_depth: usize,
+    headers: Option<&Vec<String>>,
+    nested_paths: &mut BTreeMap<String, Vec<String>>,
+    config: &RuntimeConfig,
+) {
+    let child_depth = parent_depth + 1;
+    let is_container = matches!(child, Value::Object(_) | Value::Array(_));
+
+    if is_container && child_depth <= JSON_NESTED_MAX_DEPTH {
+        collect_json_nested_paths(child, path, child_depth, headers, nested_paths, config);
+        return;
+    }
+
+    if is_nested_json_path(path) {
+        add_nested_example(path, &format_nested_example(child), nested_paths, config);
     }
 }

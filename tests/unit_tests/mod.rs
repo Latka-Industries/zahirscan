@@ -11,6 +11,7 @@ mod filename_sanitization;
 mod html_metadata;
 mod image_metadata;
 mod jpeg_subsampling;
+mod json_nested;
 mod jupyter_metadata;
 mod metadata_macro_sync;
 mod minimal_fallback;

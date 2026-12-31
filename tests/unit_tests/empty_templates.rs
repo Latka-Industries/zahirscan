@@ -65,16 +65,19 @@ fn build_mining_result_drops_empty_and_whitespace_patterns() {
             pattern: String::new(),
             count: 5,
             examples: Default::default(),
+            ..Default::default()
         },
         Template {
             pattern: "   \t  ".to_string(),
             count: 2,
             examples: Default::default(),
+            ..Default::default()
         },
         Template {
             pattern: "INFO worker ready".to_string(),
             count: 3,
             examples: Default::default(),
+            ..Default::default()
         },
     ];
     let stats = ParseResult {

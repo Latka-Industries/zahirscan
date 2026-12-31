@@ -215,6 +215,7 @@ pub fn extract_log_templates(
                 pattern,
                 count: matching_lines.len(),
                 examples,
+                nested_paths: BTreeMap::new(),
             }
         })
         .collect();
