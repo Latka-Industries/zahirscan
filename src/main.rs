@@ -48,6 +48,11 @@ struct CliModeArgs {
     /// Useful for privacy when sharing output JSON
     #[arg(short = 'r', long)]
     redact: bool,
+
+    /// Redact likely secrets in templates, examples, and cheap metadata strings.
+    /// Default off so templates-only JSON stays unchanged. Independent of `-r`.
+    #[arg(short = 's', long)]
+    redact_secrets: bool,
 }
 
 #[derive(Parser)]
@@ -89,6 +94,7 @@ fn main() -> anyhow::Result<()> {
                 dev: args.mode.dev,
                 full: args.mode.full,
                 redact: args.mode.redact,
+                redact_secrets: args.mode.redact_secrets,
             },
             processing: setup::CliRuntimeProcessing {
                 progress: args.processing.progress,

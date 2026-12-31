@@ -115,3 +115,5 @@ ignore_patterns = [
 ]
 # Skip Unix hidden files (basename starts with .)
 ignore_hidden_files = true
+# Opt-in: redact likely secrets in templates, examples, and cheap metadata strings
+redact_secrets = false

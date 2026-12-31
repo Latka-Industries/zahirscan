@@ -22,6 +22,8 @@ use super::structs::TomlConfig;
 pub struct RuntimeFlags {
     /// Whether to redact file paths in output (show only filename as ***/filename.ext)
     pub redact_paths: bool,
+    /// Whether to redact likely secrets in templates, examples, and cheap metadata strings
+    pub redact_secrets: bool,
     /// Whether to skip media metadata extraction (audio, video, image)
     pub skip_media_metadata: bool,
     /// Whether to show progress bars during processing
@@ -205,6 +207,7 @@ impl RuntimeConfig {
             ),
             flags: RuntimeFlags {
                 redact_paths: false,
+                redact_secrets: toml_config.filter.redact_secrets,
                 skip_media_metadata: false,
                 show_progress: false,
                 ignore_hidden_files: toml_config.filter.ignore_hidden_files,

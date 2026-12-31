@@ -120,6 +120,7 @@ pub struct CliRuntimeMode {
     pub dev: bool,
     pub full: bool,
     pub redact: bool,
+    pub redact_secrets: bool,
 }
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -128,7 +129,7 @@ pub struct CliRuntimeProcessing {
     pub no_media: bool,
 }
 
-/// Apply CLI flags to config (progress, output mode, redact, skip media).
+/// Apply CLI flags to config (progress, output mode, redact, skip media, secret redaction).
 /// Validates config after applying.
 ///
 /// # Errors
@@ -151,6 +152,9 @@ pub fn apply_cli_to_config(config: &mut RuntimeConfig, cli: CliRuntimeFlags) -> 
         config.output_mode = OutputMode::Full;
     }
     config.flags.redact_paths = cli.mode.redact;
+    if cli.mode.redact_secrets {
+        config.flags.redact_secrets = true;
+    }
     config.flags.skip_media_metadata = cli.processing.no_media;
     config
         .validate_external()

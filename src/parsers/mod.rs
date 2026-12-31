@@ -527,6 +527,9 @@ impl ParseResult {
 
         // Include media metadata if available
         self.set_metadata_fields(&mut output);
+        if config.flags.redact_secrets {
+            utils::secret_redaction::redact_output_secrets(&mut output);
+        }
         output
     }
 
@@ -574,6 +577,9 @@ impl ParseResult {
         self.check_for_writing_footprint(&mut output);
 
         self.set_metadata_fields(&mut output);
+        if config.flags.redact_secrets {
+            utils::secret_redaction::redact_output_secrets(&mut output);
+        }
         output
     }
 
