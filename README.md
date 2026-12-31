@@ -42,7 +42,7 @@ zahirscan -i application.log -o ./out
 zahirscan -i mixed/ -o ./out
 ```
 
-Without NetCDF: `cargo install zahirscan --no-default-features` (also the recommended library pin when linking from servers without `libnetcdf`). Optional **`ffprobe`** for rich A/V metadata. `.tet` metadata uses [tetration](https://crates.io/crates/tetration) **0.8.x**.
+Without NetCDF: `cargo install zahirscan --no-default-features` (also the recommended library pin when linking from servers without `libnetcdf`). Optional **`ffprobe`** for rich A/V metadata. `.tet` metadata uses [tetration](https://crates.io/crates/tetration) **0.9.x**.
 
 ## Documentation
 

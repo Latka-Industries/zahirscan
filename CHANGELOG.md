@@ -27,6 +27,8 @@ Minor release: additive structure sketches, new first-class types, directory wal
 ### Changed
 
 - **Post-0.5 cleanup**: shared sketch helpers for whitespace collapse, char-safe truncation, and empty-string omission; one magic-byte sniff for extensionless 7z/WASM; metadata-only Jupyter/code template stubs use `no_template_mining!`. JSON schema, CLI flags, default output, and file-type detection are unchanged.
+- **Cargo update**: refresh `Cargo.lock` to latest compatible crates. Move off yanked `serde` 1.0.229, `oxionnx-*` 0.1.7, and `pin-project-lite` 0.2.17.
+- **tetration** dependency: `0.8.3` → **`0.9.0`**. The 0.8.x crates.io line is yanked, so `cargo update` cannot keep the old pin. `.tet` catalog / query / verify APIs used here stay the same.
 
 ## [0.4.2] - 2026-12-30
 
