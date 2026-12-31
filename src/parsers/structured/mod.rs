@@ -1,12 +1,13 @@
 //! Structured formats: CSV, HTML, JSON, EPUB, PDF, columnar binaries
 //! (Parquet, Arrow IPC, Avro, ORC), `NumPy` (NPY/NPZ), MATLAB (`.mat`),
 //! HDF5, `NetCDF`, Matrix Market (`.mtx`), Zarr, Tetration (`.tet`),
-//! Jupyter notebooks, and PEM certificates.
+//! Jupyter notebooks, PEM certificates, and EML email.
 
 pub mod constants;
 
 mod columnar;
 mod csv;
+mod eml;
 mod epub;
 mod hdf5;
 mod html;
@@ -28,6 +29,7 @@ pub use columnar::*;
 pub use csv::{
     delimiter_byte_for_reader, detect_delimiter_byte, extract_csv_metadata, extract_csv_templates,
 };
+pub use eml::{extract_eml_metadata, extract_eml_templates};
 pub use epub::{extract_epub_metadata, extract_epub_templates};
 pub use hdf5::{extract_hdf5_metadata, extract_hdf5_templates};
 pub use html::{extract_html_metadata, extract_html_templates};
@@ -82,6 +84,7 @@ pub fn process(
         FileType::Pickle => structured_pickle(stats, mmap, config),
         FileType::Jupyter => structured_jupyter(stats, mmap, config),
         FileType::Pem => structured_pem(stats, mmap, config),
+        FileType::Eml => structured_eml(stats, mmap, config),
         _ => unreachable!("structured::process called with {:?}", stats.file_type),
     }
 }
@@ -417,5 +420,22 @@ fn structured_pem(
         crate::results::PemMetadata,
         FileType::Pem,
         extract_pem_templates(mmap, stats, config)
+    )
+}
+
+fn structured_eml(
+    stats: &mut ParseResult,
+    mmap: &Mmap,
+    config: &RuntimeConfig,
+) -> Result<MiningResult> {
+    crate::process_with_metadata!(
+        stats,
+        mmap,
+        config,
+        eml_metadata,
+        extract_eml_metadata(mmap, stats),
+        crate::results::EmlMetadata,
+        FileType::Eml,
+        extract_eml_templates(mmap, stats, config)
     )
 }

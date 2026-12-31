@@ -23,6 +23,8 @@ WebAssembly modules (`.wasm`) are a first-class type. `wasm_metadata` validates 
 
 PEM certificates (`.pem`, `.crt`, `.cer`) are a first-class type. `pem_metadata` inventories blocks and reports subject, issuer, SANs, and expiry. Parsing is text (and optional DER) only — no chain validation. Private-key blocks record the label and that a key is present; key bytes are not copied into metadata or templates.
 
+EML messages (`.eml`) are a first-class type. `eml_metadata` parses MIME headers and reports from, to, subject, date, attachment names, and a short body sketch. Full message bodies and attachment bytes are not dumped. Detection is by extension so `.eml` is not treated as source (`Code`).
+
 ## Quick start
 
 ```bash

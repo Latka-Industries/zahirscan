@@ -1,8 +1,9 @@
 //! Structured data metadata models (CSV, EPUB, HTML, JSON, PDF, columnar,
-//! `NumPy`, MATLAB, Matrix Market, HDF5, `NetCDF`, Zarr, and PEM).
+//! `NumPy`, MATLAB, Matrix Market, HDF5, `NetCDF`, Zarr, PEM, and EML).
 
 pub mod array;
 pub mod columnar;
+pub mod eml;
 pub mod epub;
 pub mod hdf5;
 pub mod html;
@@ -24,6 +25,7 @@ pub use columnar::{
     ArrowIpcMetadata, AvroMetadata, ColumnStat, ColumnarCommonFields, CsvMetadata,
     MergeColumnStatsInput, OrcMetadata, ParquetMetadata, merge_column_stats,
 };
+pub use eml::{EmlAttachment, EmlMetadata};
 pub use epub::EpubMetadata;
 pub use hdf5::{Hdf5DatasetSummary, Hdf5Metadata};
 pub use html::{HtmlHeading, HtmlLink, HtmlMetadata};
