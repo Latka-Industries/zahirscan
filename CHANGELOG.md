@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-30
+
+Patch release: drop useless empty-pattern templates. No JSON schema field changes.
+
+### Fixed
+
+- **Empty-pattern templates** ([THI-192](https://linear.app/thicclatka/issue/THI-192), [THI-997](https://linear.app/thicclatka/issue/THI-997)): template mining no longer emits rows whose `pattern` is empty or whitespace-only (blank lines, e.g. extensionless scripts mined as logs). Blank-line counts stay in existing metadata (`code_metadata.blank_line_count`, `log_metadata.blank_line_count`, `json_metadata.blank_line_count`).
+
+### Changed
+
+- **CI**: cancel in-progress PR runs; run `fmt` + `clippy` once on Ubuntu for both feature sets instead of on every OS matrix job; share rust-cache keys by OS + features; keep OS tests, Ubuntu NetCDF default-features, no-default-features coverage, and MSRV. Removed unused `.github/scripts/configure-netcdf-env.sh` (Windows NetCDF is no longer in the matrix).
+
 ## [0.4.1] - 2026-11-15
 
 ### Changed

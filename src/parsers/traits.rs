@@ -31,6 +31,16 @@ pub fn build_mining_result(
     build_mining_result_with_footprint(templates, total_items, stats, config, None)
 }
 
+/// Drop templates whose `pattern` is empty or whitespace-only.
+///
+/// Blank lines already live in metadata (`blank_line_count`); they are not useful templates.
+fn drop_empty_pattern_templates(templates: Vec<Template>) -> Vec<Template> {
+    templates
+        .into_iter()
+        .filter(|template| !template.pattern.trim().is_empty())
+        .collect()
+}
+
 /// Build `MiningResult` from templates including writing footprint in compression calculation
 #[must_use]
 pub fn build_mining_result_with_footprint(
@@ -40,8 +50,8 @@ pub fn build_mining_result_with_footprint(
     config: &RuntimeConfig,
     writing_footprint: Option<&crate::results::WritingFootprint>,
 ) -> MiningResult {
-    // Sort by count (most common first)
-    let mut sorted_templates = templates;
+    // Drop useless empty/whitespace patterns, then sort by count (most common first)
+    let mut sorted_templates = drop_empty_pattern_templates(templates);
     sort_templates_by_count(&mut sorted_templates);
 
     // Calculate compression including writing footprint tokens
