@@ -18,3 +18,4 @@ mod sevenz_metadata;
 mod should_ignore_path;
 mod sqlite_metadata;
 mod tensor3d;
+mod wasm_metadata;

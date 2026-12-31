@@ -5,3 +5,4 @@ mod html_e2e;
 mod jupyter_e2e;
 mod sevenz_e2e;
 mod sqlite_e2e;
+mod wasm_e2e;

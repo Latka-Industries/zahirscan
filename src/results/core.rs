@@ -149,6 +149,8 @@ pub struct Output {
     pub pickle_metadata: Option<super::metadata::PickleMetadata>,
     /// Jupyter notebook (`.ipynb`) metadata: kernel, cell counts, compact cell sketch.
     pub jupyter_metadata: Option<super::metadata::JupyterMetadata>,
+    /// WebAssembly module (`.wasm`) metadata: header, sections, imports, exports. Never executed.
+    pub wasm_metadata: Option<super::metadata::WasmMetadata>,
 }
 
 /// File metadata for Mode 2 output
@@ -168,8 +170,8 @@ impl Serialize for Output {
     where
         S: Serializer,
     {
-        // Maximum 48 fields: 1 required (templates) + 47 optional fields
-        let mut state = serializer.serialize_struct("Output", 48)?;
+        // Maximum 49 fields: 1 required (templates) + 48 optional fields
+        let mut state = serializer.serialize_struct("Output", 49)?;
 
         // Always serialize templates
         state.serialize_field("templates", &self.templates)?;

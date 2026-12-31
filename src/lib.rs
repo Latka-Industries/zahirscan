@@ -23,6 +23,10 @@
 //! Encrypted headers skip listing. Declared entry counts and uncompressed totals are capped.
 //! Archives are not unpacked into templates.
 //!
+//! WebAssembly modules (`.wasm`) report header validation, version, and capped section /
+//! import / export inventories in `wasm_metadata`. Modules are never executed. `.wat` /
+//! `.wast` stay [`FileType::Code`].
+//!
 //! # Main Workflow
 //!
 //! 1. **Phase 1**: Initial file scan to collect statistics and prepare for processing

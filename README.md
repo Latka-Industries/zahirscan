@@ -19,6 +19,8 @@ Jupyter notebooks (`.ipynb`) are a first-class type. `jupyter_metadata` records 
 
 7z archives (`.7z`) are a first-class container type. `sevenz_metadata` lists header-only entries, sizes, and counts. Encrypted headers skip listing; declared totals are capped. Archives are not unpacked into templates.
 
+WebAssembly modules (`.wasm`) are a first-class type. `wasm_metadata` validates the `\0asm` header and reports version plus capped sections, imports, and exports. Modules are not executed. `.wat` / `.wast` stay source (`Code`).
+
 ## Quick start
 
 ```bash
