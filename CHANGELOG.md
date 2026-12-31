@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Code structure sketch** ([THI-949](https://linear.app/thicclatka/issue/THI-949)): `code_metadata` may include capped `imports`, `functions`, `types`, and `comments` next to the existing file facts (`script_type`, sizes, BOM, line endings, blank lines, indentation). Empty sketch fields are omitted so older readers stay compatible. Scan is local and deterministic (language-aware line matching; not a full AST). Crate version stays **0.4.2**; this is additive for the 0.5.0 stack.
+
 ## [0.4.2] - 2026-12-30
 
 Patch release: drop useless empty-pattern templates. No JSON schema field changes.

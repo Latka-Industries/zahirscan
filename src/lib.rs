@@ -7,6 +7,10 @@
 //! Empty or whitespace-only template patterns are omitted. Blank lines are counted
 //! in format metadata (`blank_line_count`) when the parser tracks them.
 //!
+//! Code files report language and line facts plus an optional compact structure sketch
+//! (`imports`, `functions`, `types`, `comments`) when those can be extracted. Sketch lists
+//! are capped and omitted from JSON when empty; the full source is not dumped.
+//!
 //! # Main Workflow
 //!
 //! 1. **Phase 1**: Initial file scan to collect statistics and prepare for processing
