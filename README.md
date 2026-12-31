@@ -9,6 +9,8 @@
 
 **Template mining and metadata extraction** across logs, documents, tabular/columnar data, media, archives, models, and more. CLI and library; streamable output for large path lists.
 
+**0.5.0** adds compact structure sketches, first-class Jupyter / 7z / WASM / PEM / EML cards, directory walk, and opt-in secret redaction. Default templates-only JSON stays the same; new fields are omitted when empty.
+
 **0.4.2** drops empty or whitespace-only template patterns (blank lines). Blank-line counts stay in metadata (`blank_line_count`) when the format tracks them.
 
 Code files keep those file facts and may also include a compact structure sketch in `code_metadata`: capped `imports`, `functions`, `types`, and `comments`. Empty sketch fields are omitted.
