@@ -105,6 +105,8 @@ pub struct Output {
     pub epub_metadata: Option<EpubMetadata>,
     /// Archive metadata (Mode 2 only, for TAR / tar.gz / tar.bz2 / tar.xz)
     pub archive_metadata: Option<ArchiveMetadata>,
+    /// 7z metadata (Mode 2 only, for `.7z` archives)
+    pub sevenz_metadata: Option<SevenZipMetadata>,
     /// Code/script metadata (Mode 2 only, for source code files). Includes file facts and an optional compact structure sketch.
     pub code_metadata: Option<CodeMetadata>,
     /// Log file metadata (Mode 2 only, for log files)
@@ -166,8 +168,8 @@ impl Serialize for Output {
     where
         S: Serializer,
     {
-        // Maximum 47 fields: 1 required (templates) + 46 optional fields
-        let mut state = serializer.serialize_struct("Output", 47)?;
+        // Maximum 48 fields: 1 required (templates) + 47 optional fields
+        let mut state = serializer.serialize_struct("Output", 48)?;
 
         // Always serialize templates
         state.serialize_field("templates", &self.templates)?;

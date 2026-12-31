@@ -60,6 +60,7 @@ const FILE_EXTENSION_MAP: &[(&str, FileType)] = file_extension_map! {
     Xml: "xml";
     Yaml: "yaml", "yml";
     Zip: "zip";
+    SevenZip: "7z";
     Archive: "tar", "gz", "bz2", "xz", "tgz";
     Epub: "epub";
     Pdf: "pdf";
@@ -147,6 +148,9 @@ pub fn detect_file_type(path: &str) -> FileType {
     if file_type == FileType::Unknown {
         let p = Path::new(path);
         if p.exists() {
+            if looks_like_sevenz_file(p) {
+                return FileType::SevenZip;
+            }
             let by_ext = linguist::detect_language_by_extension(p)
                 .ok()
                 .unwrap_or_default();
@@ -162,6 +166,22 @@ pub fn detect_file_type(path: &str) -> FileType {
         }
     }
     file_type
+}
+
+/// 7z signature bytes (`37 7A BC AF 27 1C`).
+const SEVENZ_MAGIC: [u8; 6] = [0x37, 0x7A, 0xBC, 0xAF, 0x27, 0x1C];
+
+/// Cheap 7z signature sniff for files whose extension is unknown.
+fn looks_like_sevenz_file(path: &Path) -> bool {
+    let mut file = match std::fs::File::open(path) {
+        Ok(f) => f,
+        Err(_) => return false,
+    };
+    let mut magic = [0_u8; 6];
+    match file.read(&mut magic) {
+        Ok(n) if n == magic.len() => magic == SEVENZ_MAGIC,
+        _ => false,
+    }
 }
 
 /// Read the first [`PKL_HEAD_BYTES`] of a path for `.pkl` extension sniffing.

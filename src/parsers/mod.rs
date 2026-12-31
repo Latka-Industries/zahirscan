@@ -125,7 +125,7 @@ pub enum ParserCategory {
     Structured, // Csv | Html | Json | Epub | Pdf | Parquet | … | Zarr | Tetration | Pickle | Jupyter -> structured::process
     Models,     // Onnx | Gguf | Tflite | Safetensors -> models::process
     Settings,   // Toml | Yaml | Xml | Ini -> settings::process
-    Container,  // Zip | Archive -> container::process
+    Container,  // Zip | Archive | SevenZip -> container::process
     Sqlite,
     Code,
 }
@@ -201,11 +201,13 @@ pub enum FileType {
     Pickle,
     /// Jupyter notebook (`.ipynb`): kernel, cell counts, compact markdown-vs-code sketch.
     Jupyter,
+    /// 7z archive (`.7z`): header-only entry list, sizes, and counts.
+    SevenZip,
     #[default]
     Unknown,
 }
 
-const METADATA_NAMES: [&str; 41] = [
+const METADATA_NAMES: [&str; 42] = [
     "Log",
     "JSON",
     "Text",
@@ -246,6 +248,7 @@ const METADATA_NAMES: [&str; 41] = [
     "Tetration",
     "Pickle",
     "Jupyter",
+    "SevenZip",
     "Unknown",
 ];
 
@@ -309,7 +312,8 @@ impl FileType {
                 37 => FileType::Tetration,
                 38 => FileType::Pickle,
                 39 => FileType::Jupyter,
-                40 => FileType::Unknown,
+                40 => FileType::SevenZip,
+                41 => FileType::Unknown,
                 _ => unreachable!("METADATA_NAMES and match arms must stay in sync"),
             })
     }
@@ -351,7 +355,9 @@ impl FileType {
             FileType::Toml | FileType::Yaml | FileType::Xml | FileType::Ini => {
                 Some(ParserCategory::Settings)
             }
-            FileType::Zip | FileType::Archive => Some(ParserCategory::Container),
+            FileType::Zip | FileType::Archive | FileType::SevenZip => {
+                Some(ParserCategory::Container)
+            }
             FileType::Sqlite => Some(ParserCategory::Sqlite),
             FileType::Code => Some(ParserCategory::Code),
             _ => None,
@@ -447,6 +453,8 @@ pub struct ParseResult {
     pub pickle_metadata: Option<crate::results::PickleMetadata>,
     /// Jupyter notebook (`.ipynb`) kernel, cell counts, and compact cell sketch.
     pub jupyter_metadata: Option<crate::results::JupyterMetadata>,
+    /// 7z archive (`.7z`) header-only listing: entries, sizes, and counts.
+    pub sevenz_metadata: Option<crate::results::SevenZipMetadata>,
 }
 
 impl ParseResult {

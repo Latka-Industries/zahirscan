@@ -19,6 +19,10 @@
 //! sketch of markdown vs code cells. Notebooks are never executed, and full cell sources are
 //! not dumped. Empty sketch fields are omitted.
 //!
+//! 7z archives (`.7z`) report header-only entry lists, sizes, and counts in `sevenz_metadata`.
+//! Encrypted headers skip listing. Declared entry counts and uncompressed totals are capped.
+//! Archives are not unpacked into templates.
+//!
 //! # Main Workflow
 //!
 //! 1. **Phase 1**: Initial file scan to collect statistics and prepare for processing

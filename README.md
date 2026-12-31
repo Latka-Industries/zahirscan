@@ -17,6 +17,8 @@ HTML files keep existing counts and the body-text path, and may also include a c
 
 Jupyter notebooks (`.ipynb`) are a first-class type. `jupyter_metadata` records kernelspec / language, cell counts by type, and a compact capped sketch of markdown vs code cells. Notebooks are not executed, and full cell sources are not dumped.
 
+7z archives (`.7z`) are a first-class container type. `sevenz_metadata` lists header-only entries, sizes, and counts. Encrypted headers skip listing; declared totals are capped. Archives are not unpacked into templates.
+
 ## Quick start
 
 ```bash
