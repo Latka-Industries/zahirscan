@@ -27,6 +27,11 @@
 //! import / export inventories in `wasm_metadata`. Modules are never executed. `.wat` /
 //! `.wast` stay [`FileType::Code`].
 //!
+//! PEM certificates (`.pem`, `.crt`, `.cer`) report a capped block inventory in
+//! `pem_metadata`: subject, issuer, SANs, and expiry. Parsing is text (and optional
+//! DER) only — no chain validation or signature checks. Private-key blocks record
+//! the label and that a key is present; key bytes are never copied into metadata.
+//!
 //! # Main Workflow
 //!
 //! 1. **Phase 1**: Initial file scan to collect statistics and prepare for processing

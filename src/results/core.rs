@@ -151,6 +151,8 @@ pub struct Output {
     pub jupyter_metadata: Option<super::metadata::JupyterMetadata>,
     /// WebAssembly module (`.wasm`) metadata: header, sections, imports, exports. Never executed.
     pub wasm_metadata: Option<super::metadata::WasmMetadata>,
+    /// PEM / certificate (`.pem`, `.crt`, `.cer`) inventory: subject, issuer, SANs, expiry.
+    pub pem_metadata: Option<super::metadata::PemMetadata>,
 }
 
 /// File metadata for Mode 2 output
@@ -170,8 +172,8 @@ impl Serialize for Output {
     where
         S: Serializer,
     {
-        // Maximum 49 fields: 1 required (templates) + 48 optional fields
-        let mut state = serializer.serialize_struct("Output", 49)?;
+        // Maximum 50 fields: 1 required (templates) + 49 optional fields
+        let mut state = serializer.serialize_struct("Output", 50)?;
 
         // Always serialize templates
         state.serialize_field("templates", &self.templates)?;

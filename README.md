@@ -21,6 +21,8 @@ Jupyter notebooks (`.ipynb`) are a first-class type. `jupyter_metadata` records 
 
 WebAssembly modules (`.wasm`) are a first-class type. `wasm_metadata` validates the `\0asm` header and reports version plus capped sections, imports, and exports. Modules are not executed. `.wat` / `.wast` stay source (`Code`).
 
+PEM certificates (`.pem`, `.crt`, `.cer`) are a first-class type. `pem_metadata` inventories blocks and reports subject, issuer, SANs, and expiry. Parsing is text (and optional DER) only — no chain validation. Private-key blocks record the label and that a key is present; key bytes are not copied into metadata or templates.
+
 ## Quick start
 
 ```bash

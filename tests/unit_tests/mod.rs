@@ -12,6 +12,7 @@ mod jpeg_subsampling;
 mod jupyter_metadata;
 mod metadata_macro_sync;
 mod minimal_fallback;
+mod pem_metadata;
 mod placeholder_formatting;
 mod serialization;
 mod sevenz_metadata;
