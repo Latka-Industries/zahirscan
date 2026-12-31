@@ -133,13 +133,29 @@ pub fn determine_output_path(
     output_dir: Option<&str>,
     config: &RuntimeConfig,
 ) -> String {
+    determine_output_path_with_stem(input_path, None, output_dir, config)
+}
+
+/// Like [`determine_output_path`], but uses `output_stem` when set (directory-walk names).
+#[must_use]
+pub fn determine_output_path_with_stem(
+    input_path: &str,
+    output_stem: Option<&str>,
+    output_dir: Option<&str>,
+    config: &RuntimeConfig,
+) -> String {
     if let Some(out_dir) = output_dir {
-        let path = Path::new(input_path);
-        let input_name = path
-            .file_name()
-            .and_then(|s| s.to_str())
-            .unwrap_or(crate::PKG_NAME);
-        let sanitized_name = sanitize_filename(input_name);
+        let sanitized_name = output_stem.map_or_else(
+            || {
+                let path = Path::new(input_path);
+                let input_name = path
+                    .file_name()
+                    .and_then(|s| s.to_str())
+                    .unwrap_or(crate::PKG_NAME);
+                sanitize_filename(input_name)
+            },
+            sanitize_filename,
+        );
         PathBuf::from(out_dir)
             .join(format!(
                 "{}.{}",

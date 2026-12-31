@@ -25,12 +25,15 @@ PEM certificates (`.pem`, `.crt`, `.cer`) are a first-class type. `pem_metadata`
 
 EML messages (`.eml`) are a first-class type. `eml_metadata` parses MIME headers and reports from, to, subject, date, attachment names, and a short body sketch. Full message bodies and attachment bytes are not dumped. Detection is by extension so `.eml` is not treated as source (`Code`).
 
+If `-i` is a directory, ZahirScan walks files inside it and writes one card per file. `Zarr` `.zarr` store roots stay a single store. `[filter]` ignore rules still apply. Nested walked files with `-o` use path-derived names (`c1/same.txt` → `c1__same.txt.zahirscan.out`) so basenames do not collide; explicit file arguments keep basename output names.
+
 ## Quick start
 
 ```bash
 cargo install zahirscan
 zahirscan init   # optional: write ~/.config/zahirscan/zahirscan.toml
 zahirscan -i application.log -o ./out
+zahirscan -i mixed/ -o ./out
 ```
 
 Without NetCDF: `cargo install zahirscan --no-default-features` (also the recommended library pin when linking from servers without `libnetcdf`). Optional **`ffprobe`** for rich A/V metadata. `.tet` metadata uses [tetration](https://crates.io/crates/tetration) **0.8.x**.

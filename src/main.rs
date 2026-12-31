@@ -14,12 +14,14 @@ struct Args {
     #[command(subcommand)]
     subcommand: Option<SubCmd>,
 
-    /// Input file(s) to parse (can specify multiple)
+    /// Input file(s) or directories to parse (can specify multiple).
+    /// Directories are walked recursively; Zarr `.zarr` store roots stay one input.
     #[arg(short = 'i', long, num_args = 1..)]
     input: Vec<String>,
 
     /// Output folder path (defaults to temp file if not specified).
-    /// Creates filename.zahirscan.out in the folder for each input file
+    /// Creates `{name}.zahirscan.out` in the folder for each input file.
+    /// Nested files from a directory walk use path-derived names (`c1/same.txt` → `c1__same.txt`).
     #[arg(short = 'o', long)]
     output: Option<String>,
 

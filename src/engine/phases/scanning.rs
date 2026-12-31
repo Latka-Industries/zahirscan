@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::path::Path;
 use std::time::Duration;
 
@@ -12,7 +13,7 @@ use crate::engine::progress::{ProgressBarConfig, create_progress_bar};
 use crate::parsers::initial_file_scan_with_mmap;
 use crate::results::Phase1Result;
 use crate::utils::path_string_helper::{
-    determine_output_path, print_progress_handler, should_ignore_path,
+    determine_output_path_with_stem, print_progress_handler, should_ignore_path,
 };
 use crate::utils::zarr_paths::is_zarr_store_root_path;
 
@@ -62,6 +63,17 @@ pub fn phase1_scan(
     output_dir: Option<&str>,
     config: &RuntimeConfig,
 ) -> Phase1Result {
+    phase1_scan_with_stems(input_paths, output_dir, config, None)
+}
+
+/// Phase 1 with optional output-name stems from directory expansion.
+#[must_use]
+pub(crate) fn phase1_scan_with_stems(
+    input_paths: &[String],
+    output_dir: Option<&str>,
+    config: &RuntimeConfig,
+    output_stems: Option<&HashMap<String, String>>,
+) -> Phase1Result {
     use std::time::Instant;
 
     let input_paths: Vec<String> = input_paths
@@ -106,7 +118,9 @@ pub fn phase1_scan(
         match result {
             Ok((stats, mmap)) => {
                 let input_path = &input_paths[i];
-                let output_path = determine_output_path(input_path, output_dir, config);
+                let stem = output_stems.and_then(|m| m.get(input_path).map(String::as_str));
+                let output_path =
+                    determine_output_path_with_stem(input_path, stem, output_dir, config);
                 tasks.push(ProcessingTask {
                     stats,
                     output_path,

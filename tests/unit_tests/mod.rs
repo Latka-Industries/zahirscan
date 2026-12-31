@@ -3,6 +3,7 @@
 mod adaptive_chunking;
 mod code_metadata;
 mod csv_metadata;
+mod directory_walk;
 mod eml_metadata;
 mod empty_templates;
 mod file_type_metadata;

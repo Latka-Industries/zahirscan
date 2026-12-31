@@ -35,6 +35,10 @@
 //! EML messages (`.eml`) report MIME headers, attachment names, and a short body
 //! sketch in `eml_metadata`. Full message bodies and attachment bytes are not dumped.
 //!
+//! When an input path is a directory, ZahirScan walks regular files inside it and
+//! emits one result per file. `Zarr` store roots (`.zarr`) stay a single store and
+//! are not walked as files. Existing `[filter]` ignore rules still apply.
+//!
 //! # Main Workflow
 //!
 //! 1. **Phase 1**: Initial file scan to collect statistics and prepare for processing
@@ -133,7 +137,7 @@ use utils::path_string_helper::ToPathIter;
 
 /// Single entry point: extract templates and metadata from one or more files.
 ///
-/// * `paths` - A single path or multiple paths (see [`ToPathIter`]).
+/// * `paths` - A single path or multiple paths (see [`ToPathIter`]). Directories are walked recursively; `Zarr` store roots stay one path.
 /// * `mode` - Output mode (Templates or Full).
 /// * `config` - If `None`, uses embedded default config only (no overlay). Overlay is for CLI via `setup::load_config()`.
 /// * `output_dir` - If `Some(dir)`, writes per-file output under that directory; if `None`, skips file write (library usage) or uses temp (CLI).
