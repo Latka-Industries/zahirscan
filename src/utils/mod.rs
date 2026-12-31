@@ -27,6 +27,7 @@ macro_rules! cached_static {
     }};
 }
 
+pub mod directory_walk;
 pub mod ffprobe_handler;
 pub mod filetypes;
 pub mod netcdf_handler;

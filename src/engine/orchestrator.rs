@@ -5,12 +5,15 @@ use anyhow::Result;
 use crate::config::RuntimeConfig;
 use crate::results::Phase2Result;
 use crate::setup::OutputSink;
-use crate::utils::{BATCHED_NO_VALID_FILES_DETAIL_CAP, no_valid_files_error, zarr_paths};
+use crate::utils::{
+    BATCHED_NO_VALID_FILES_DETAIL_CAP, directory_walk, no_valid_files_error, zarr_paths,
+};
 
 use super::chunking::{PathBatchMode, calculate_adaptive_chunking, determine_batch_size};
-use super::phases::{mining::phase2_mining, scanning::phase1_scan};
+use super::phases::{mining::phase2_mining, scanning::phase1_scan_with_stems};
 
-/// Run the full pipeline: Phase 1 → empty-tasks check → adaptive chunking → Phase 2.
+/// Run the full pipeline: directory expansion → `Zarr` path filter → Phase 1 → empty-tasks check → adaptive chunking → Phase 2.
+/// Directory inputs are walked into files before Phase 1; `Zarr` store roots stay one path.
 /// When path count exceeds the batch size, processes in batches so mmaps are dropped between batches (avoids "too many open files").
 /// Batch size: `config.path_batch_size` if > 0; otherwise derived from the process fd limit ([`fd_limit_batch_size`]) or [`DEFAULT_AUTO_BATCH`].
 /// Caller must set `config.output_mode` before calling. Returns phase1 failed list and phase2 result.
@@ -25,7 +28,16 @@ pub fn run_pipeline(
     config: &RuntimeConfig,
     output_sink: &OutputSink,
 ) -> Result<(Vec<(String, String)>, Phase2Result)> {
-    let input_paths: Vec<String> = zarr_paths::filter_zarr_input_paths(input_paths.iter().cloned());
+    let expanded = directory_walk::expand_directory_inputs(input_paths, config);
+    let expanded_paths: Vec<String> = expanded.iter().map(|e| e.path.clone()).collect();
+    let input_paths: Vec<String> = zarr_paths::filter_zarr_input_paths(expanded_paths);
+    let surviving: std::collections::HashSet<&str> =
+        input_paths.iter().map(String::as_str).collect();
+    let expanded_kept: Vec<_> = expanded
+        .into_iter()
+        .filter(|e| surviving.contains(e.path.as_str()))
+        .collect();
+    let output_stems = directory_walk::output_stems_for_expanded(&expanded_kept);
     let input_slice = input_paths.as_slice();
     let skip_file_write = output_dir.is_none();
 
@@ -36,6 +48,7 @@ pub fn run_pipeline(
             config,
             output_sink,
             skip_file_write,
+            &output_stems,
         ),
         PathBatchMode::Batched { batch_size } => run_pipeline_batched(
             input_slice,
@@ -44,6 +57,7 @@ pub fn run_pipeline(
             output_sink,
             skip_file_write,
             batch_size,
+            &output_stems,
         ),
     }
 }
@@ -55,8 +69,9 @@ fn run_pipeline_single(
     config: &RuntimeConfig,
     output_sink: &OutputSink,
     skip_file_write: bool,
+    output_stems: &std::collections::HashMap<String, String>,
 ) -> Result<(Vec<(String, String)>, Phase2Result)> {
-    let phase1 = phase1_scan(input_paths, output_dir, config);
+    let phase1 = phase1_scan_with_stems(input_paths, output_dir, config, Some(output_stems));
     let tasks = phase1.tasks;
     if tasks.is_empty() {
         return Err(no_valid_files_error(&phase1.failed, None));
@@ -74,6 +89,7 @@ fn run_pipeline_batched(
     output_sink: &OutputSink,
     skip_file_write: bool,
     batch_size: usize,
+    output_stems: &std::collections::HashMap<String, String>,
 ) -> Result<(Vec<(String, String)>, Phase2Result)> {
     let mut all_phase1_failed = Vec::new();
     let mut all_phase2_failed = Vec::new();
@@ -81,7 +97,7 @@ fn run_pipeline_batched(
     let mut any_batch_had_tasks = false;
 
     for chunk in input_paths.chunks(batch_size) {
-        let phase1 = phase1_scan(chunk, output_dir, config);
+        let phase1 = phase1_scan_with_stems(chunk, output_dir, config, Some(output_stems));
         if phase1.tasks.is_empty() {
             all_phase1_failed.extend(phase1.failed);
             continue;
