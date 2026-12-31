@@ -1,6 +1,7 @@
 //! Structured formats: CSV, HTML, JSON, EPUB, PDF, columnar binaries
 //! (Parquet, Arrow IPC, Avro, ORC), `NumPy` (NPY/NPZ), MATLAB (`.mat`),
-//! HDF5, `NetCDF`, Matrix Market (`.mtx`), Zarr, and Tetration (`.tet`).
+//! HDF5, `NetCDF`, Matrix Market (`.mtx`), Zarr, Tetration (`.tet`),
+//! Jupyter notebooks, and PEM certificates.
 
 pub mod constants;
 
@@ -16,6 +17,7 @@ mod mtx;
 mod netcdf;
 mod numpy;
 mod pdf;
+mod pem;
 mod pickle;
 mod table_sample_profile;
 pub mod tensor3d;
@@ -36,6 +38,7 @@ pub use mtx::{extract_mtx_metadata, extract_mtx_templates};
 pub use netcdf::{extract_netcdf_metadata, extract_netcdf_templates};
 pub use numpy::*;
 pub use pdf::{extract_pdf_metadata, extract_pdf_templates};
+pub use pem::{extract_pem_metadata, extract_pem_templates};
 pub use pickle::{extract_pickle_metadata, extract_pickle_templates};
 pub use table_sample_profile::*;
 pub use tetration::{extract_tetration_metadata, extract_tetration_templates};
@@ -78,6 +81,7 @@ pub fn process(
         FileType::Tetration => structured_tetration(stats, mmap, config),
         FileType::Pickle => structured_pickle(stats, mmap, config),
         FileType::Jupyter => structured_jupyter(stats, mmap, config),
+        FileType::Pem => structured_pem(stats, mmap, config),
         _ => unreachable!("structured::process called with {:?}", stats.file_type),
     }
 }
@@ -396,5 +400,22 @@ fn structured_jupyter(
         crate::results::JupyterMetadata,
         FileType::Jupyter,
         extract_jupyter_templates(mmap, stats, config)
+    )
+}
+
+fn structured_pem(
+    stats: &mut ParseResult,
+    mmap: &Mmap,
+    config: &RuntimeConfig,
+) -> Result<MiningResult> {
+    crate::process_with_metadata!(
+        stats,
+        mmap,
+        config,
+        pem_metadata,
+        extract_pem_metadata(mmap, stats),
+        crate::results::PemMetadata,
+        FileType::Pem,
+        extract_pem_templates(mmap, stats, config)
     )
 }

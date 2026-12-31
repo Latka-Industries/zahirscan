@@ -122,7 +122,7 @@ macro_rules! no_template_mining {
 pub enum ParserCategory {
     Media,      // Image | Video | Audio -> media::process
     Office,     // Docx | Xlsx | Pptx -> office::process
-    Structured, // Csv | Html | Json | Epub | Pdf | Parquet | … | Zarr | Tetration | Pickle | Jupyter -> structured::process
+    Structured, // Csv | Html | Json | Epub | Pdf | Parquet | … | Zarr | Tetration | Pickle | Jupyter | Pem -> structured::process
     Models,     // Onnx | Gguf | Tflite | Safetensors | Wasm -> models::process
     Settings,   // Toml | Yaml | Xml | Ini -> settings::process
     Container,  // Zip | Archive | SevenZip -> container::process
@@ -205,11 +205,13 @@ pub enum FileType {
     SevenZip,
     /// WebAssembly module (`.wasm`): header, sections, imports, and exports. Never executed.
     Wasm,
+    /// PEM / certificate (`.pem`, `.crt`, `.cer`): subject, issuer, SANs, expiry. No chain validation.
+    Pem,
     #[default]
     Unknown,
 }
 
-const METADATA_NAMES: [&str; 43] = [
+const METADATA_NAMES: [&str; 44] = [
     "Log",
     "JSON",
     "Text",
@@ -252,6 +254,7 @@ const METADATA_NAMES: [&str; 43] = [
     "Jupyter",
     "SevenZip",
     "Wasm",
+    "Pem",
     "Unknown",
 ];
 
@@ -317,7 +320,8 @@ impl FileType {
                 39 => FileType::Jupyter,
                 40 => FileType::SevenZip,
                 41 => FileType::Wasm,
-                42 => FileType::Unknown,
+                42 => FileType::Pem,
+                43 => FileType::Unknown,
                 _ => unreachable!("METADATA_NAMES and match arms must stay in sync"),
             })
     }
@@ -352,7 +356,8 @@ impl FileType {
             | FileType::Zarr
             | FileType::Tetration
             | FileType::Pickle
-            | FileType::Jupyter => Some(ParserCategory::Structured),
+            | FileType::Jupyter
+            | FileType::Pem => Some(ParserCategory::Structured),
             FileType::Onnx
             | FileType::Gguf
             | FileType::Tflite
@@ -463,6 +468,8 @@ pub struct ParseResult {
     pub sevenz_metadata: Option<crate::results::SevenZipMetadata>,
     /// WebAssembly module (`.wasm`) header, sections, imports, and exports. Never executed.
     pub wasm_metadata: Option<crate::results::WasmMetadata>,
+    /// PEM / certificate (`.pem`, `.crt`, `.cer`) inventory: subject, issuer, SANs, expiry.
+    pub pem_metadata: Option<crate::results::PemMetadata>,
 }
 
 impl ParseResult {

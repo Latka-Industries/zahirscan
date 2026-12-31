@@ -1,5 +1,5 @@
 //! Structured data metadata models (CSV, EPUB, HTML, JSON, PDF, columnar,
-//! `NumPy`, MATLAB, Matrix Market, HDF5, `NetCDF`, and Zarr).
+//! `NumPy`, MATLAB, Matrix Market, HDF5, `NetCDF`, Zarr, and PEM).
 
 pub mod array;
 pub mod columnar;
@@ -13,6 +13,7 @@ pub mod mtx;
 pub mod netcdf;
 pub mod numpy;
 pub mod pdf;
+pub mod pem;
 pub mod pickle;
 pub mod tensor3d;
 pub mod tetration;
@@ -33,6 +34,7 @@ pub use mtx::MtxMetadata;
 pub use netcdf::{NetCdfAttributeEntry, NetCdfMetadata, NetCdfVariableSummary};
 pub use numpy::{NpyMetadata, NpzMetadata, NpzNpyEntrySummary};
 pub use pdf::PdfMetadata;
+pub use pem::{PemBlock, PemMetadata};
 pub use pickle::PickleMetadata;
 pub use tensor3d::{Tensor3DGlobalStats, Tensor3DPlaneStatEntry, Tensor3DPlaneStats};
 pub use tetration::{
