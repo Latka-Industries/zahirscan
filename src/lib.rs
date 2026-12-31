@@ -15,6 +15,10 @@
 //! structure sketch (`headings` with `level` + `text`, `links` with `href` + `text`). Title,
 //! heading, and link text join descendant nodes. Sketch lists are capped and omitted when empty.
 //!
+//! Jupyter notebooks (`.ipynb`) report kernel / language, cell counts by type, and a compact
+//! sketch of markdown vs code cells. Notebooks are never executed, and full cell sources are
+//! not dumped. Empty sketch fields are omitted.
+//!
 //! # Main Workflow
 //!
 //! 1. **Phase 1**: Initial file scan to collect statistics and prepare for processing

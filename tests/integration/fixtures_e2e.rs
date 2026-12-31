@@ -36,6 +36,7 @@ const EXTENDED_FIXTURES: &[(&str, &str)] = &[
     ("fixtures.tar.bz2", "Archive"),
     ("fixtures.tar.xz", "Archive"),
     ("simple.db", "Sqlite"),
+    ("sample.ipynb", "Jupyter"),
 ];
 
 #[test]
