@@ -4,7 +4,7 @@ use zahirscan::FileType;
 use zahirscan::utils::filetypes::detect_file_type;
 
 /// Every `FileType` variant in `repr(u8)` order (must match `parsers/mod.rs`).
-fn all_file_types() -> [FileType; 44] {
+fn all_file_types() -> [FileType; 45] {
     [
         FileType::Log,
         FileType::Json,
@@ -49,6 +49,7 @@ fn all_file_types() -> [FileType; 44] {
         FileType::SevenZip,
         FileType::Wasm,
         FileType::Pem,
+        FileType::Eml,
         FileType::Unknown,
     ]
 }
@@ -95,8 +96,9 @@ fn file_type_discriminant_range_matches_variant_count() {
     assert_eq!(FileType::SevenZip as u8, 40);
     assert_eq!(FileType::Wasm as u8, 41);
     assert_eq!(FileType::Pem as u8, 42);
-    assert_eq!(FileType::Unknown as u8, 43);
-    assert_eq!(all_file_types().len(), 44);
+    assert_eq!(FileType::Eml as u8, 43);
+    assert_eq!(FileType::Unknown as u8, 44);
+    assert_eq!(all_file_types().len(), 45);
 }
 
 #[test]
@@ -130,6 +132,8 @@ fn detect_file_type_columnar_extensions() {
     assert_eq!(detect_file_type("CERT.PEM"), FileType::Pem);
     assert_eq!(detect_file_type("cert.crt"), FileType::Pem);
     assert_eq!(detect_file_type("cert.cer"), FileType::Pem);
+    assert_eq!(detect_file_type("message.eml"), FileType::Eml);
+    assert_eq!(detect_file_type("MESSAGE.EML"), FileType::Eml);
 }
 
 /// `.pickle` is always Python pickle; `.pkl` sniffs bytes vs Apple Pkl source.

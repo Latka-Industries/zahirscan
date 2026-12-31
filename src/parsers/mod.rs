@@ -122,7 +122,7 @@ macro_rules! no_template_mining {
 pub enum ParserCategory {
     Media,      // Image | Video | Audio -> media::process
     Office,     // Docx | Xlsx | Pptx -> office::process
-    Structured, // Csv | Html | Json | Epub | Pdf | Parquet | … | Zarr | Tetration | Pickle | Jupyter | Pem -> structured::process
+    Structured, // Csv | Html | Json | Epub | Pdf | Parquet | … | Zarr | Tetration | Pickle | Jupyter | Pem | Eml -> structured::process
     Models,     // Onnx | Gguf | Tflite | Safetensors | Wasm -> models::process
     Settings,   // Toml | Yaml | Xml | Ini -> settings::process
     Container,  // Zip | Archive | SevenZip -> container::process
@@ -207,11 +207,13 @@ pub enum FileType {
     Wasm,
     /// PEM / certificate (`.pem`, `.crt`, `.cer`): subject, issuer, SANs, expiry. No chain validation.
     Pem,
+    /// EML email (`.eml`): MIME headers, attachment names, short body sketch. Bodies are not dumped.
+    Eml,
     #[default]
     Unknown,
 }
 
-const METADATA_NAMES: [&str; 44] = [
+const METADATA_NAMES: [&str; 45] = [
     "Log",
     "JSON",
     "Text",
@@ -255,6 +257,7 @@ const METADATA_NAMES: [&str; 44] = [
     "SevenZip",
     "Wasm",
     "Pem",
+    "Eml",
     "Unknown",
 ];
 
@@ -321,7 +324,8 @@ impl FileType {
                 40 => FileType::SevenZip,
                 41 => FileType::Wasm,
                 42 => FileType::Pem,
-                43 => FileType::Unknown,
+                43 => FileType::Eml,
+                44 => FileType::Unknown,
                 _ => unreachable!("METADATA_NAMES and match arms must stay in sync"),
             })
     }
@@ -357,7 +361,8 @@ impl FileType {
             | FileType::Tetration
             | FileType::Pickle
             | FileType::Jupyter
-            | FileType::Pem => Some(ParserCategory::Structured),
+            | FileType::Pem
+            | FileType::Eml => Some(ParserCategory::Structured),
             FileType::Onnx
             | FileType::Gguf
             | FileType::Tflite
@@ -470,6 +475,8 @@ pub struct ParseResult {
     pub wasm_metadata: Option<crate::results::WasmMetadata>,
     /// PEM / certificate (`.pem`, `.crt`, `.cer`) inventory: subject, issuer, SANs, expiry.
     pub pem_metadata: Option<crate::results::PemMetadata>,
+    /// EML email (`.eml`) MIME headers, attachment names, and a short body sketch.
+    pub eml_metadata: Option<crate::results::EmlMetadata>,
 }
 
 impl ParseResult {

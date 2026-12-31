@@ -48,6 +48,7 @@ const FILE_EXTENSION_MAP: &[(&str, FileType)] = file_extension_map! {
     Safetensors: "safetensors";
     Wasm: "wasm";
     Pem: "pem", "crt", "cer";
+    Eml: "eml";
     Zarr: "zarr";
     Tetration: "tet";
     Pickle: "pickle";

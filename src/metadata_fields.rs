@@ -48,5 +48,6 @@ macro_rules! for_each_metadata_field {
         $callback!($($args,)* sevenz_metadata, $crate::results::SevenZipMetadata, super::metadata::SevenZipMetadata, "sevenz_metadata");
         $callback!($($args,)* wasm_metadata, $crate::results::WasmMetadata, super::metadata::WasmMetadata, "wasm_metadata");
         $callback!($($args,)* pem_metadata, $crate::results::PemMetadata, super::metadata::PemMetadata, "pem_metadata");
+        $callback!($($args,)* eml_metadata, $crate::results::EmlMetadata, super::metadata::EmlMetadata, "eml_metadata");
     };
 }

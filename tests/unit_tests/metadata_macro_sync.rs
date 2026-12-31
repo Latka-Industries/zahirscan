@@ -12,11 +12,11 @@ use zahirscan::config::RuntimeConfig;
 use zahirscan::parsers::ParseResult;
 use zahirscan::results::{
     ArchiveMetadata, ArrowIpcMetadata, AudioMetadata, AvroMetadata, CodeMetadata, CsvMetadata,
-    DocumentMetadata, EpubMetadata, GgufMetadata, Hdf5Metadata, HtmlMetadata, ImageMetadata,
-    IniMetadata, JupyterMetadata, MatMetadata, MtxMetadata, NetCdfMetadata, OnnxMetadata,
-    OrcMetadata, ParquetMetadata, PdfMetadata, PemMetadata, PptxMetadata, SafetensorsMetadata,
-    SevenZipMetadata, SqliteMetadata, TfliteMetadata, TomlMetadata, VideoMetadata, WasmMetadata,
-    XmlMetadata, YamlMetadata, ZipMetadata, create_minimal_fallback,
+    DocumentMetadata, EmlMetadata, EpubMetadata, GgufMetadata, Hdf5Metadata, HtmlMetadata,
+    ImageMetadata, IniMetadata, JupyterMetadata, MatMetadata, MtxMetadata, NetCdfMetadata,
+    OnnxMetadata, OrcMetadata, ParquetMetadata, PdfMetadata, PemMetadata, PptxMetadata,
+    SafetensorsMetadata, SevenZipMetadata, SqliteMetadata, TfliteMetadata, TomlMetadata,
+    VideoMetadata, WasmMetadata, XmlMetadata, YamlMetadata, ZipMetadata, create_minimal_fallback,
 };
 use zahirscan::{FileType, OutputMode};
 
@@ -50,6 +50,7 @@ fn parse_result_with_all_metadata() -> ParseResult {
         sevenz_metadata: Some(create_minimal_fallback::<SevenZipMetadata>(0)),
         wasm_metadata: Some(create_minimal_fallback::<WasmMetadata>(0)),
         pem_metadata: Some(create_minimal_fallback::<PemMetadata>(0)),
+        eml_metadata: Some(create_minimal_fallback::<EmlMetadata>(0)),
         code_metadata: Some(CodeMetadata::default()),
         parquet_metadata: Some(ParquetMetadata::default()),
         arrow_ipc_metadata: Some(ArrowIpcMetadata::default()),
@@ -118,6 +119,7 @@ fn test_all_metadata_copied_to_output() {
     );
     assert!(output.wasm_metadata.is_some(), "wasm_metadata not copied");
     assert!(output.pem_metadata.is_some(), "pem_metadata not copied");
+    assert!(output.eml_metadata.is_some(), "eml_metadata not copied");
     assert!(output.code_metadata.is_some(), "code_metadata not copied");
     assert!(
         output.parquet_metadata.is_some(),

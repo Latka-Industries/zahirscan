@@ -1,0 +1,22 @@
+From: Alice Example <alice@example.com>
+To: Bob Example <bob@example.com>
+Cc: Carol Example <carol@example.com>
+Subject: ZahirScan test message
+Date: Tue, 30 Dec 2026 12:00:00 +0000
+Message-ID: <thi-960-test@example.com>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="zahirscan-bound"
+
+--zahirscan-bound
+Content-Type: text/plain; charset=utf-8
+
+Hello from ZahirScan fixture. This is a short body.
+
+--zahirscan-bound
+Content-Type: text/plain; name="notes.txt"
+Content-Disposition: attachment; filename="notes.txt"
+Content-Transfer-Encoding: base64
+
+SGVsbG8gYXR0YWNobWVudA==
+
+--zahirscan-bound--

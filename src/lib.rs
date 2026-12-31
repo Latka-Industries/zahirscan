@@ -32,6 +32,9 @@
 //! DER) only — no chain validation or signature checks. Private-key blocks record
 //! the label and that a key is present; key bytes are never copied into metadata.
 //!
+//! EML messages (`.eml`) report MIME headers, attachment names, and a short body
+//! sketch in `eml_metadata`. Full message bodies and attachment bytes are not dumped.
+//!
 //! # Main Workflow
 //!
 //! 1. **Phase 1**: Initial file scan to collect statistics and prepare for processing

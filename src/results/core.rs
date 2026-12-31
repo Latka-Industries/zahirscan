@@ -153,6 +153,8 @@ pub struct Output {
     pub wasm_metadata: Option<super::metadata::WasmMetadata>,
     /// PEM / certificate (`.pem`, `.crt`, `.cer`) inventory: subject, issuer, SANs, expiry.
     pub pem_metadata: Option<super::metadata::PemMetadata>,
+    /// EML email (`.eml`) MIME headers, attachment names, and a short body sketch.
+    pub eml_metadata: Option<super::metadata::EmlMetadata>,
 }
 
 /// File metadata for Mode 2 output
@@ -172,8 +174,8 @@ impl Serialize for Output {
     where
         S: Serializer,
     {
-        // Maximum 50 fields: 1 required (templates) + 49 optional fields
-        let mut state = serializer.serialize_struct("Output", 50)?;
+        // Maximum 51 fields: 1 required (templates) + 50 optional fields
+        let mut state = serializer.serialize_struct("Output", 51)?;
 
         // Always serialize templates
         state.serialize_field("templates", &self.templates)?;
