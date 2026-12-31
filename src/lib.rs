@@ -4,6 +4,9 @@
 //! templates and metadata. It uses probabilistic template mining to compress content
 //! while preserving structure, making it efficient for AI consumption.
 //!
+//! **0.5.0** is additive: default templates-only JSON is unchanged, and new metadata
+//! fields are omitted when empty.
+//!
 //! Empty or whitespace-only template patterns are omitted. Blank lines are counted
 //! in format metadata (`blank_line_count`) when the parser tracks them.
 //!
