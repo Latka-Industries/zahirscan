@@ -24,7 +24,7 @@ pub use columnar::{
 };
 pub use epub::EpubMetadata;
 pub use hdf5::{Hdf5DatasetSummary, Hdf5Metadata};
-pub use html::HtmlMetadata;
+pub use html::{HtmlHeading, HtmlLink, HtmlMetadata};
 pub use json::JsonMetadata;
 pub use matlab::{MatArrayEntrySummary, MatGlobalSummary, MatMetadata, MatStructWalkSummary};
 pub use mtx::MtxMetadata;

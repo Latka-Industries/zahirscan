@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **Code structure sketch** ([THI-949](https://linear.app/thicclatka/issue/THI-949)): `code_metadata` may include capped `imports`, `functions`, `types`, and `comments` next to the existing file facts (`script_type`, sizes, BOM, line endings, blank lines, indentation). Empty sketch fields are omitted so older readers stay compatible. Scan is local and deterministic (language-aware line matching; not a full AST). Crate version stays **0.4.2**; this is additive for the 0.5.0 stack.
+- **HTML structure sketch** ([THI-953](https://linear.app/thicclatka/issue/THI-953)): `html_metadata` keeps existing counts and the body-text / prose path, and may include capped `headings` (`level`, `text`) and `links` (`href`, `text`). Title, heading, and link text join descendant text nodes. Empty sketch fields are omitted; `sketch_truncated` is set when a cap is hit.
 
 ## [0.4.2] - 2026-12-30
 

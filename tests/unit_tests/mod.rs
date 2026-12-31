@@ -6,6 +6,7 @@ mod csv_metadata;
 mod empty_templates;
 mod file_type_metadata;
 mod filename_sanitization;
+mod html_metadata;
 mod image_metadata;
 mod jpeg_subsampling;
 mod metadata_macro_sync;

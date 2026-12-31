@@ -13,6 +13,8 @@
 
 Code files keep those file facts and may also include a compact structure sketch in `code_metadata`: capped `imports`, `functions`, `types`, and `comments`. Empty sketch fields are omitted.
 
+HTML files keep existing counts and the body-text path, and may also include a compact structure sketch in `html_metadata`: capped `headings` (`level`, `text`) and `links` (`href`, `text`). Title text joins nested nodes. Empty sketch fields are omitted.
+
 ## Quick start
 
 ```bash

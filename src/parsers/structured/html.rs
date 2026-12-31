@@ -1,24 +1,20 @@
 //! HTML file metadata extraction
 
 use anyhow::Result;
-use scraper::{Html, Selector};
+use scraper::{ElementRef, Html, Selector};
 
 use crate::config::RuntimeConfig;
 use crate::parsers::{
     ParseResult, text::plain_text::extract_text_templates, traits::empty_mining_result,
 };
-use crate::results::{HtmlMetadata, MiningResult};
+use crate::results::{HtmlHeading, HtmlLink, HtmlMetadata, MiningResult};
 
-/// Extract text content from the first matching element
-macro_rules! extract_text {
-    ($doc:expr, $sel:expr) => {
-        $doc.select(&$sel)
-            .next()
-            .and_then(|el| el.text().next())
-            .map(|s| s.trim().to_string())
-            .filter(|s| !s.is_empty())
-    };
-}
+/// Max heading rows kept in the HTML structure sketch.
+const MAX_HEADINGS: usize = 32;
+/// Max link rows kept in the HTML structure sketch.
+const MAX_LINKS: usize = 64;
+/// Max characters stored for a heading, link, or title excerpt.
+const MAX_ITEM_CHARS: usize = 120;
 
 /// Extract attribute value from the first matching element
 macro_rules! extract_attr {
@@ -128,6 +124,83 @@ impl HtmlSelectors {
     }
 }
 
+/// Join descendant text nodes and collapse internal whitespace.
+fn joined_text(el: ElementRef<'_>) -> String {
+    let raw: String = el.text().collect();
+    raw.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// Cap a sketch string at [`MAX_ITEM_CHARS`] without splitting a UTF-8 scalar.
+fn cap_item(text: &str) -> (String, bool) {
+    if text.chars().count() <= MAX_ITEM_CHARS {
+        (text.to_string(), false)
+    } else {
+        (text.chars().take(MAX_ITEM_CHARS).collect(), true)
+    }
+}
+
+fn heading_level(el: ElementRef<'_>) -> Option<u8> {
+    match el.value().name() {
+        "h1" => Some(1),
+        "h2" => Some(2),
+        "h3" => Some(3),
+        "h4" => Some(4),
+        "h5" => Some(5),
+        "h6" => Some(6),
+        _ => None,
+    }
+}
+
+/// Extract a capped heading list. Full `heading_count` is recorded separately.
+fn extract_headings(document: &Html, selectors: &HtmlSelectors) -> (Vec<HtmlHeading>, bool) {
+    let mut headings = Vec::new();
+    let mut truncated = false;
+    for el in document.select(&selectors.all_headings) {
+        let Some(level) = heading_level(el) else {
+            continue;
+        };
+        let text = joined_text(el);
+        if text.is_empty() {
+            continue;
+        }
+        if headings.len() >= MAX_HEADINGS {
+            truncated = true;
+            break;
+        }
+        let (text, item_truncated) = cap_item(&text);
+        truncated |= item_truncated;
+        headings.push(HtmlHeading { level, text });
+    }
+    (headings, truncated)
+}
+
+/// Extract a capped link list. Full `link_count` is recorded separately.
+fn extract_links(document: &Html, selectors: &HtmlSelectors) -> (Vec<HtmlLink>, bool) {
+    let mut links = Vec::new();
+    let mut truncated = false;
+    for el in document.select(&selectors.link) {
+        if links.len() >= MAX_LINKS {
+            truncated = true;
+            break;
+        }
+        let href = el
+            .value()
+            .attr("href")
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(|s| {
+                let (capped, item_truncated) = cap_item(s);
+                truncated |= item_truncated;
+                capped
+            });
+        let raw_text = joined_text(el);
+        let (text, item_truncated) = cap_item(&raw_text);
+        truncated |= item_truncated;
+        links.push(HtmlLink { href, text });
+    }
+    (links, truncated)
+}
+
 /// Extract plain text from content-bearing elements (excludes script, style, noscript).
 /// Uses: p, h1–h6, li, td, th, blockquote, figcaption.
 fn extract_plain_text(document: &Html, selectors: &HtmlSelectors) -> String {
@@ -157,6 +230,9 @@ pub fn extract_plain_text_from_html(html_str: &str) -> String {
 
 /// Extract HTML metadata from document content.
 ///
+/// Keeps the existing count fields and adds a compact heading/link sketch.
+/// Title, heading, and link text join descendant text nodes.
+///
 /// # Errors
 ///
 /// Returns [`anyhow::Error`] when the content is not valid UTF-8.
@@ -170,7 +246,14 @@ pub fn extract_html_metadata(
     let document = Html::parse_document(s);
     let selectors = get_html_selectors();
 
-    let title = extract_text!(document, selectors.title);
+    let title = document.select(&selectors.title).next().and_then(|el| {
+        let text = joined_text(el);
+        if text.is_empty() {
+            None
+        } else {
+            Some(cap_item(&text).0)
+        }
+    });
     let meta_description = extract_attr!(document, selectors.meta_description, "content");
     let lang = extract_attr!(document, selectors.html_lang, "lang");
     let charset = extract_attr!(document, selectors.meta_charset, "charset");
@@ -184,6 +267,9 @@ pub fn extract_html_metadata(
     let plain_text = extract_plain_text(&document, selectors);
     let plain_text_len = some_if_not_empty!(plain_text, |s: &String| s.chars().count());
     let word_count = some_if_not_empty!(plain_text, |s: &String| s.split_whitespace().count());
+
+    let (headings, headings_truncated) = extract_headings(&document, selectors);
+    let (links, links_truncated) = extract_links(&document, selectors);
 
     Ok(HtmlMetadata {
         file_size: Some(stats.byte_count),
@@ -218,6 +304,9 @@ pub fn extract_html_metadata(
         main_count: count_elements!(document, selectors.main),
         plain_text_len,
         word_count,
+        headings,
+        links,
+        sketch_truncated: headings_truncated || links_truncated,
     })
 }
 
