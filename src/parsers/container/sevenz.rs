@@ -120,7 +120,7 @@ fn list_archive(
         }
 
         let detected_type = detect_file_type(&path).as_metadata_name().to_string();
-        *entry_type_counts.entry(detected_type.clone()).or_insert(0) += 1;
+        *entry_type_counts.entry(detected_type.clone()).or_default() += 1;
 
         entries.push(SevenZipEntry {
             path,

@@ -90,7 +90,8 @@ fn get_file_type_from_extension(extension: &str) -> FileType {
 pub fn get_extensions_for_file_type(file_type: FileType) -> Vec<&'static str> {
     FILE_EXTENSION_MAP
         .iter()
-        .filter_map(|(ext, ft)| if *ft == file_type { Some(*ext) } else { None })
+        .filter(|(_, ft)| *ft == file_type)
+        .map(|(ext, _)| *ext)
         .collect()
 }
 
@@ -151,10 +152,10 @@ pub fn detect_file_type(path: &str) -> FileType {
     if file_type == FileType::Unknown {
         let p = Path::new(path);
         if p.exists() {
-            if looks_like_sevenz_file(p) {
+            if file_starts_with_magic(p, &SEVENZ_MAGIC) {
                 return FileType::SevenZip;
             }
-            if looks_like_wasm_file(p) {
+            if file_starts_with_magic(p, &WASM_MAGIC) {
                 return FileType::Wasm;
             }
             let by_ext = linguist::detect_language_by_extension(p)
@@ -180,28 +181,14 @@ const SEVENZ_MAGIC: [u8; 6] = [0x37, 0x7A, 0xBC, 0xAF, 0x27, 0x1C];
 /// WebAssembly magic bytes (`\0asm`).
 const WASM_MAGIC: [u8; 4] = [0x00, 0x61, 0x73, 0x6D];
 
-/// Cheap WASM signature sniff for files whose extension is unknown.
-fn looks_like_wasm_file(path: &Path) -> bool {
-    let mut file = match std::fs::File::open(path) {
-        Ok(f) => f,
-        Err(_) => return false,
+/// True when `path` starts with `magic`. Used for extensionless 7z / WASM sniffing.
+fn file_starts_with_magic(path: &Path, magic: &[u8]) -> bool {
+    let Ok(mut file) = std::fs::File::open(path) else {
+        return false;
     };
-    let mut magic = [0_u8; 4];
-    match file.read(&mut magic) {
-        Ok(n) if n == magic.len() => magic == WASM_MAGIC,
-        _ => false,
-    }
-}
-
-/// Cheap 7z signature sniff for files whose extension is unknown.
-fn looks_like_sevenz_file(path: &Path) -> bool {
-    let mut file = match std::fs::File::open(path) {
-        Ok(f) => f,
-        Err(_) => return false,
-    };
-    let mut magic = [0_u8; 6];
-    match file.read(&mut magic) {
-        Ok(n) if n == magic.len() => magic == SEVENZ_MAGIC,
+    let mut buf = vec![0_u8; magic.len()];
+    match file.read(&mut buf) {
+        Ok(n) if n == magic.len() => buf == magic,
         _ => false,
     }
 }

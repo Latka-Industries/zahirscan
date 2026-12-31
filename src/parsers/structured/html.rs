@@ -4,6 +4,7 @@ use anyhow::Result;
 use scraper::{ElementRef, Html, Selector};
 
 use crate::config::RuntimeConfig;
+use crate::parsers::sketch::{collapse_whitespace, truncate_chars_flagged};
 use crate::parsers::{
     ParseResult, text::plain_text::extract_text_templates, traits::empty_mining_result,
 };
@@ -127,16 +128,12 @@ impl HtmlSelectors {
 /// Join descendant text nodes and collapse internal whitespace.
 fn joined_text(el: ElementRef<'_>) -> String {
     let raw: String = el.text().collect();
-    raw.split_whitespace().collect::<Vec<_>>().join(" ")
+    collapse_whitespace(&raw)
 }
 
 /// Cap a sketch string at [`MAX_ITEM_CHARS`] without splitting a UTF-8 scalar.
 fn cap_item(text: &str) -> (String, bool) {
-    if text.chars().count() <= MAX_ITEM_CHARS {
-        (text.to_string(), false)
-    } else {
-        (text.chars().take(MAX_ITEM_CHARS).collect(), true)
-    }
+    truncate_chars_flagged(text, MAX_ITEM_CHARS)
 }
 
 fn heading_level(el: ElementRef<'_>) -> Option<u8> {

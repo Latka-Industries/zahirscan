@@ -7,16 +7,17 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
+use crate::parsers::sketch::{collapse_whitespace, truncate_chars};
 use crate::results::{CodeFunction, CodeType};
 
 /// Max import / include rows kept in the sketch.
-pub const MAX_IMPORTS: usize = 32;
+const MAX_IMPORTS: usize = 32;
 /// Max function / method rows kept in the sketch.
-pub const MAX_FUNCTIONS: usize = 32;
+const MAX_FUNCTIONS: usize = 32;
 /// Max type / class / struct / enum rows kept in the sketch.
-pub const MAX_TYPES: usize = 24;
+const MAX_TYPES: usize = 24;
 /// Max comment / doc excerpts kept in the sketch.
-pub const MAX_COMMENTS: usize = 6;
+const MAX_COMMENTS: usize = 6;
 /// Max characters stored for a signature, import, or comment excerpt.
 const MAX_ITEM_CHARS: usize = 120;
 /// Max source bytes scanned for the sketch (rest of the file is ignored for structure).
@@ -1026,30 +1027,20 @@ fn is_control_keyword(s: &str) -> bool {
 }
 
 fn compact_import(raw: &str, family: LanguageFamily) -> String {
-    let mut s = raw.trim().trim_end_matches(';').trim().to_string();
+    let mut s = raw.trim().trim_end_matches(';').trim();
     if family == LanguageFamily::Rust {
         s = s
             .strip_prefix("pub(crate) ")
             .or_else(|| s.strip_prefix("pub(super) "))
             .or_else(|| s.strip_prefix("pub "))
-            .unwrap_or(&s)
-            .to_string();
-        s = s.strip_prefix("use ").unwrap_or(&s).to_string();
+            .unwrap_or(s);
+        s = s.strip_prefix("use ").unwrap_or(s);
     }
-    truncate_item(&collapse_ws(&s))
-}
-
-fn collapse_ws(s: &str) -> String {
-    s.split_whitespace().collect::<Vec<_>>().join(" ")
+    truncate_item(s)
 }
 
 fn truncate_item(s: &str) -> String {
-    let collapsed = collapse_ws(s);
-    if collapsed.chars().count() <= MAX_ITEM_CHARS {
-        collapsed
-    } else {
-        collapsed.chars().take(MAX_ITEM_CHARS).collect()
-    }
+    truncate_chars(&collapse_whitespace(s), MAX_ITEM_CHARS)
 }
 
 fn record_import(item: &str, sketch: &mut CodeStructure) {

@@ -64,7 +64,7 @@ pub fn extract_zip_metadata(
         let detected_type = detect_file_type(entry.name())
             .as_metadata_name()
             .to_string();
-        *entry_type_counts.entry(detected_type.clone()).or_insert(0) += 1;
+        *entry_type_counts.entry(detected_type.clone()).or_default() += 1;
 
         let modified = entry.last_modified().map(|dt| format!("{dt}"));
         let compression_method = format!("{:?}", entry.compression());

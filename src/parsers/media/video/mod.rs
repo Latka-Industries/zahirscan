@@ -122,7 +122,7 @@ pub fn extract_video_metadata(
     // ============================================================================
     // Derived metadata
     // ============================================================================
-    let aspect_ratio = (height > 0).then(|| width as f64 / height as f64);
+    let aspect_ratio = (height > 0).then_some(width as f64 / height as f64);
 
     Ok(OutputVideoMetadata {
         width,

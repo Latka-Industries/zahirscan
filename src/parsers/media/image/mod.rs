@@ -37,7 +37,7 @@ pub fn extract_image_metadata(
     // Parse root width/height/viewBox instead of writing 0×0 placeholders (THI-163).
     if svg::looks_like_svg(content_ref) {
         let (width, height) = svg::extract_dimensions(content_ref).unwrap_or((0, 0));
-        let aspect_ratio = (height > 0).then(|| width as f64 / height as f64);
+        let aspect_ratio = (height > 0).then_some(width as f64 / height as f64);
         return Ok(ImageMetadata {
             width,
             height,

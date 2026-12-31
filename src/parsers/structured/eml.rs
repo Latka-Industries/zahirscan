@@ -8,6 +8,7 @@ use anyhow::Result;
 use mailparse::{DispositionType, MailHeaderMap, ParsedMail, parse_mail};
 
 use crate::parsers::ParseResult;
+use crate::parsers::sketch::{collapse_whitespace, nonempty_trimmed, truncate_chars};
 use crate::results::{EmlAttachment, EmlMetadata};
 
 /// Maximum attachment rows emitted in `eml_metadata.attachments`.
@@ -49,7 +50,7 @@ fn extract_eml_metadata_from_bytes(content: &[u8], file_size: usize) -> EmlMetad
     meta.subject = header_value(&parsed, "Subject");
     meta.date = header_value(&parsed, "Date");
     meta.message_id = header_value(&parsed, "Message-ID");
-    meta.content_type = nonempty(parsed.ctype.mimetype.clone());
+    meta.content_type = nonempty_trimmed(parsed.ctype.mimetype.clone());
 
     let mut attachments = Vec::new();
     let mut attachment_count = 0usize;
@@ -64,7 +65,10 @@ fn extract_eml_metadata_from_bytes(content: &[u8], file_size: usize) -> EmlMetad
 }
 
 fn header_value(parsed: &ParsedMail<'_>, name: &str) -> Option<String> {
-    parsed.headers.get_first_value(name).and_then(nonempty)
+    parsed
+        .headers
+        .get_first_value(name)
+        .and_then(nonempty_trimmed)
 }
 
 fn collect_attachments(
@@ -114,11 +118,11 @@ fn attachment_from_part(part: &ParsedMail<'_>) -> EmlAttachment {
         .get("filename")
         .cloned()
         .or_else(|| part.ctype.params.get("name").cloned())
-        .and_then(nonempty)
+        .and_then(nonempty_trimmed)
         .map(|name| truncate_chars(&name, MAX_FILENAME_CHARS));
     EmlAttachment {
         filename,
-        content_type: nonempty(part.ctype.mimetype.clone()),
+        content_type: nonempty_trimmed(part.ctype.mimetype.clone()),
         size_hint: part.get_body_raw().ok().map(|body| body.len()),
     }
 }
@@ -160,8 +164,10 @@ fn find_preview_by_type(
 }
 
 fn sketch_text(text: &str) -> Option<String> {
-    let collapsed = text.split_whitespace().collect::<Vec<_>>().join(" ");
-    nonempty(truncate_chars(&collapsed, MAX_BODY_PREVIEW_CHARS))
+    nonempty_trimmed(truncate_chars(
+        &collapse_whitespace(text),
+        MAX_BODY_PREVIEW_CHARS,
+    ))
 }
 
 fn strip_html_tags(html: &str) -> String {
@@ -176,23 +182,6 @@ fn strip_html_tags(html: &str) -> String {
         }
     }
     out
-}
-
-fn truncate_chars(value: &str, max_chars: usize) -> String {
-    if value.chars().count() <= max_chars {
-        value.to_string()
-    } else {
-        value.chars().take(max_chars).collect()
-    }
-}
-
-fn nonempty(value: String) -> Option<String> {
-    let trimmed = value.trim();
-    if trimmed.is_empty() {
-        None
-    } else {
-        Some(trimmed.to_string())
-    }
 }
 
 crate::no_template_mining!(
