@@ -5,7 +5,31 @@ use serde::{Deserialize, Serialize, Serializer};
 
 use crate::results::MinimalFallback;
 
-/// HTML metadata
+/// Heading in a compact [`HtmlMetadata`] structure sketch (`level` is 1–6).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, Serialize)]
+pub struct HtmlHeading {
+    /// Heading level (`1` for `<h1>` … `6` for `<h6>`)
+    pub level: u8,
+    /// Visible heading text (joined text nodes)
+    pub text: String,
+}
+
+/// Link in a compact [`HtmlMetadata`] structure sketch.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, Serialize)]
+pub struct HtmlLink {
+    /// `href` attribute when present
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub href: Option<String>,
+    /// Visible anchor text (joined text nodes; may be empty)
+    #[serde(default)]
+    pub text: String,
+}
+
+/// HTML metadata: document counts plus an optional compact heading/link sketch.
+///
+/// Sketch fields (`headings`, `links`) are omitted from JSON when empty so older
+/// readers stay compatible. Lists are capped; [`Self::sketch_truncated`] is set
+/// when a cap is hit. Existing count fields and the body-text / prose path are unchanged.
 #[derive(Debug, Clone, Deserialize, Default)]
 pub struct HtmlMetadata {
     /// File size in bytes
@@ -92,6 +116,15 @@ pub struct HtmlMetadata {
     /// Word count of extracted plain text
     #[serde(skip_serializing_if = "Option::is_none")]
     pub word_count: Option<usize>,
+    /// Compact heading list (`level` + `text`; capped; omitted when empty)
+    #[serde(default)]
+    pub headings: Vec<HtmlHeading>,
+    /// Compact link list (`href` + `text`; capped; omitted when empty)
+    #[serde(default)]
+    pub links: Vec<HtmlLink>,
+    /// True when a heading or link list hit its cap
+    #[serde(default)]
+    pub sketch_truncated: bool,
 }
 
 impl Serialize for HtmlMetadata {
@@ -99,7 +132,7 @@ impl Serialize for HtmlMetadata {
     where
         S: Serializer,
     {
-        let mut state = serializer.serialize_struct("HtmlMetadata", 32)?;
+        let mut state = serializer.serialize_struct("HtmlMetadata", 35)?;
         crate::serialize_optional!(state, self.file_size, "file_size");
         crate::serialize_optional!(state, self.title, "title");
         crate::serialize_optional!(state, self.meta_description, "meta_description");
@@ -132,6 +165,15 @@ impl Serialize for HtmlMetadata {
         crate::serialize_optional!(state, self.main_count, "main_count");
         crate::serialize_optional!(state, self.plain_text_len, "plain_text_len");
         crate::serialize_optional!(state, self.word_count, "word_count");
+        if !self.headings.is_empty() {
+            state.serialize_field("headings", &self.headings)?;
+        }
+        if !self.links.is_empty() {
+            state.serialize_field("links", &self.links)?;
+        }
+        if self.sketch_truncated {
+            state.serialize_field("sketch_truncated", &self.sketch_truncated)?;
+        }
         state.end()
     }
 }

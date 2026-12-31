@@ -11,6 +11,10 @@
 //! (`imports`, `functions`, `types`, `comments`) when those can be extracted. Sketch lists
 //! are capped and omitted from JSON when empty; the full source is not dumped.
 //!
+//! HTML files keep existing counts and the body-text / prose path, and may include a compact
+//! structure sketch (`headings` with `level` + `text`, `links` with `href` + `text`). Title,
+//! heading, and link text join descendant nodes. Sketch lists are capped and omitted when empty.
+//!
 //! # Main Workflow
 //!
 //! 1. **Phase 1**: Initial file scan to collect statistics and prepare for processing
