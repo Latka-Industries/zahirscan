@@ -9,6 +9,8 @@
 
 **Template mining and metadata extraction** across logs, documents, tabular/columnar data, media, archives, models, and more. CLI and library; streamable output for large path lists.
 
+**0.4.2** drops empty or whitespace-only template patterns (blank lines). Blank-line counts stay in metadata (`blank_line_count`) when the format tracks them.
+
 ## Quick start
 
 ```bash

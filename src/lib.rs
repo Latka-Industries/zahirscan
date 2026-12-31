@@ -4,6 +4,9 @@
 //! templates and metadata. It uses probabilistic template mining to compress content
 //! while preserving structure, making it efficient for AI consumption.
 //!
+//! Empty or whitespace-only template patterns are omitted. Blank lines are counted
+//! in format metadata (`blank_line_count`) when the parser tracks them.
+//!
 //! # Main Workflow
 //!
 //! 1. **Phase 1**: Initial file scan to collect statistics and prepare for processing

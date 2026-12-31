@@ -21,6 +21,9 @@ pub enum OutputMode {
 }
 
 /// Extracted template with pattern and metadata
+///
+/// Empty or whitespace-only `pattern` values are not emitted. Blank-line counts
+/// belong in format metadata (`blank_line_count`) when the parser tracks them.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Template {
     /// Template pattern with placeholders (e.g., "[DATE] [TIME] ERROR: Process [PID] failed")
@@ -32,6 +35,8 @@ pub struct Template {
 }
 
 /// Template mining results
+///
+/// `templates` never includes empty or whitespace-only patterns.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MiningResult {
     pub templates: Vec<Template>,

@@ -261,7 +261,8 @@ Semver **minor**: dependents must move off yanked tetration `0.1.x`, and `tetrat
 
 - Installation docs: remove git-clone path from README
 
-[Unreleased]: https://github.com/Latka-Industries/zahirscan/compare/v0.4.1...HEAD
+[Unreleased]: https://github.com/Latka-Industries/zahirscan/compare/v0.4.2...HEAD
+[0.4.2]: https://github.com/Latka-Industries/zahirscan/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/Latka-Industries/zahirscan/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/Latka-Industries/zahirscan/compare/v0.3.6...v0.4.0
 [0.3.6]: https://github.com/Latka-Industries/zahirscan/compare/v0.3.5...v0.3.6
