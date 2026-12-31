@@ -24,7 +24,11 @@ pub enum OutputMode {
 ///
 /// Empty or whitespace-only `pattern` values are not emitted. Blank-line counts
 /// belong in format metadata (`blank_line_count`) when the parser tracks them.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+///
+/// JSON templates may include optional [`Self::nested_paths`]: dotted keys with
+/// example values for nested objects and arrays. The field is omitted when empty
+/// so flat JSON cards stay unchanged. Existing `pattern` strings are not rewritten.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Template {
     /// Template pattern with placeholders (e.g., "[DATE] [TIME] ERROR: Process [PID] failed")
     pub pattern: String,
@@ -32,6 +36,11 @@ pub struct Template {
     pub count: usize,
     /// Examples of values for each placeholder (`BTreeMap` for sorted keys)
     pub examples: BTreeMap<String, Vec<String>>,
+    /// Nested JSON key paths with example values (`user.name`, `tags[]`, `orders[].sku`).
+    ///
+    /// Omitted from JSON when empty. Pattern grouping and `pattern` strings stay the same.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub nested_paths: BTreeMap<String, Vec<String>>,
 }
 
 /// Template mining results

@@ -87,13 +87,19 @@ fn redact_template(template: &mut Template) {
             *example = redact_secrets(example);
         }
     }
+    for examples in template.nested_paths.values_mut() {
+        for example in examples {
+            *example = redact_secrets(example);
+        }
+    }
 }
 
 /// Redact secrets on an already-built [`Output`].
 ///
-/// Rewrites `templates[].pattern`, `templates[].examples[*]`, and cheap metadata
-/// string fields that commonly carry secrets (EML headers, HTML title/links,
-/// Jupyter cell previews). Placeholder keys such as `POS_02` are not modified.
+/// Rewrites `templates[].pattern`, `templates[].examples[*]`,
+/// `templates[].nested_paths[*]`, and cheap metadata string fields that commonly
+/// carry secrets (EML headers, HTML title/links, Jupyter cell previews).
+/// Placeholder keys such as `POS_02` are not modified.
 /// `source` is left to path redaction (`-r` / `redact_paths`).
 pub fn redact_output_secrets(output: &mut Output) {
     for template in &mut output.templates {

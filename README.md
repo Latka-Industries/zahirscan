@@ -27,7 +27,9 @@ EML messages (`.eml`) are a first-class type. `eml_metadata` parses MIME headers
 
 If `-i` is a directory, ZahirScan walks files inside it and writes one card per file. `Zarr` `.zarr` store roots stay a single store. `[filter]` ignore rules still apply. Nested walked files with `-o` use path-derived names (`c1/same.txt` → `c1__same.txt.zahirscan.out`) so basenames do not collide; explicit file arguments keep basename output names.
 
-`-s` / `--redact-secrets` is opt-in. When set, likely secrets in template patterns, examples, and cheap metadata strings are replaced with `[REDACTED]`. Default JSON is unchanged. `-r` still only redacts paths.
+`-s` / `--redact-secrets` is opt-in. When set, likely secrets in template patterns, examples, nested JSON paths, and cheap metadata strings are replaced with `[REDACTED]`. Default JSON is unchanged. `-r` still only redacts paths.
+
+JSON `pattern` strings stay one level deep. Nested objects and arrays may add optional `nested_paths` with dotted keys; empty `nested_paths` is omitted.
 
 ## Quick start
 

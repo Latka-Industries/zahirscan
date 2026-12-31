@@ -1,0 +1,15 @@
+{
+  "id": 1,
+  "tags": ["alpha", "beta"],
+  "user": {
+    "name": "Ada",
+    "contact": {
+      "email": "ada@example.com",
+      "phone": "555-0100"
+    }
+  },
+  "orders": [
+    {"sku": "A1", "qty": 2},
+    {"sku": "B2", "qty": 1}
+  ]
+}
