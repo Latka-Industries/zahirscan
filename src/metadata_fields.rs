@@ -44,5 +44,6 @@ macro_rules! for_each_metadata_field {
         $callback!($($args,)* zarr_metadata, $crate::results::ZarrMetadata, super::metadata::ZarrMetadata, "zarr_metadata");
         $callback!($($args,)* tetration_metadata, $crate::results::TetrationMetadata, super::metadata::TetrationMetadata, "tetration_metadata");
         $callback!($($args,)* pickle_metadata, $crate::results::PickleMetadata, super::metadata::PickleMetadata, "pickle_metadata");
+        $callback!($($args,)* jupyter_metadata, $crate::results::JupyterMetadata, super::metadata::JupyterMetadata, "jupyter_metadata");
     };
 }

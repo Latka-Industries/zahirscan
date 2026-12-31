@@ -122,7 +122,7 @@ macro_rules! no_template_mining {
 pub enum ParserCategory {
     Media,      // Image | Video | Audio -> media::process
     Office,     // Docx | Xlsx | Pptx -> office::process
-    Structured, // Csv | Html | Json | Epub | Pdf | Parquet | … | Zarr | Tetration | Pickle -> structured::process
+    Structured, // Csv | Html | Json | Epub | Pdf | Parquet | … | Zarr | Tetration | Pickle | Jupyter -> structured::process
     Models,     // Onnx | Gguf | Tflite | Safetensors -> models::process
     Settings,   // Toml | Yaml | Xml | Ini -> settings::process
     Container,  // Zip | Archive -> container::process
@@ -199,11 +199,13 @@ pub enum FileType {
     Tetration,
     /// Python pickle (`.pickle`, or `.pkl` after byte sniff). Apple Pkl source `.pkl` → [`FileType::Code`].
     Pickle,
+    /// Jupyter notebook (`.ipynb`): kernel, cell counts, compact markdown-vs-code sketch.
+    Jupyter,
     #[default]
     Unknown,
 }
 
-const METADATA_NAMES: [&str; 40] = [
+const METADATA_NAMES: [&str; 41] = [
     "Log",
     "JSON",
     "Text",
@@ -243,6 +245,7 @@ const METADATA_NAMES: [&str; 40] = [
     "Zarr",
     "Tetration",
     "Pickle",
+    "Jupyter",
     "Unknown",
 ];
 
@@ -305,7 +308,8 @@ impl FileType {
                 36 => FileType::Zarr,
                 37 => FileType::Tetration,
                 38 => FileType::Pickle,
-                39 => FileType::Unknown,
+                39 => FileType::Jupyter,
+                40 => FileType::Unknown,
                 _ => unreachable!("METADATA_NAMES and match arms must stay in sync"),
             })
     }
@@ -339,7 +343,8 @@ impl FileType {
             | FileType::Mat
             | FileType::Zarr
             | FileType::Tetration
-            | FileType::Pickle => Some(ParserCategory::Structured),
+            | FileType::Pickle
+            | FileType::Jupyter => Some(ParserCategory::Structured),
             FileType::Onnx | FileType::Gguf | FileType::Tflite | FileType::Safetensors => {
                 Some(ParserCategory::Models)
             }
@@ -440,6 +445,8 @@ pub struct ParseResult {
     pub tetration_metadata: Option<crate::results::TetrationMetadata>,
     /// Python pickle (`.pkl`, `.pickle`) opcode-scan metadata (no unpickling).
     pub pickle_metadata: Option<crate::results::PickleMetadata>,
+    /// Jupyter notebook (`.ipynb`) kernel, cell counts, and compact cell sketch.
+    pub jupyter_metadata: Option<crate::results::JupyterMetadata>,
 }
 
 impl ParseResult {

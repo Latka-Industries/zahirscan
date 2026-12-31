@@ -49,6 +49,7 @@ const FILE_EXTENSION_MAP: &[(&str, FileType)] = file_extension_map! {
     Zarr: "zarr";
     Tetration: "tet";
     Pickle: "pickle";
+    Jupyter: "ipynb";
     Html: "html", "htm";
     Docx: "docx";
     Xlsx: "xlsx";

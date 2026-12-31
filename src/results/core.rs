@@ -145,6 +145,8 @@ pub struct Output {
     pub tetration_metadata: Option<super::metadata::TetrationMetadata>,
     /// Python pickle (`.pkl`, `.pickle`) opcode-scan metadata (no unpickling).
     pub pickle_metadata: Option<super::metadata::PickleMetadata>,
+    /// Jupyter notebook (`.ipynb`) metadata: kernel, cell counts, compact cell sketch.
+    pub jupyter_metadata: Option<super::metadata::JupyterMetadata>,
 }
 
 /// File metadata for Mode 2 output
@@ -164,8 +166,8 @@ impl Serialize for Output {
     where
         S: Serializer,
     {
-        // Maximum 46 fields: 1 required (templates) + 45 optional fields
-        let mut state = serializer.serialize_struct("Output", 46)?;
+        // Maximum 47 fields: 1 required (templates) + 46 optional fields
+        let mut state = serializer.serialize_struct("Output", 47)?;
 
         // Always serialize templates
         state.serialize_field("templates", &self.templates)?;

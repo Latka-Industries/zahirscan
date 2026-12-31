@@ -13,8 +13,8 @@ use zahirscan::parsers::ParseResult;
 use zahirscan::results::{
     ArchiveMetadata, ArrowIpcMetadata, AudioMetadata, AvroMetadata, CodeMetadata, CsvMetadata,
     DocumentMetadata, EpubMetadata, GgufMetadata, Hdf5Metadata, HtmlMetadata, ImageMetadata,
-    IniMetadata, MatMetadata, MtxMetadata, NetCdfMetadata, OnnxMetadata, OrcMetadata,
-    ParquetMetadata, PdfMetadata, PptxMetadata, SafetensorsMetadata, SqliteMetadata,
+    IniMetadata, JupyterMetadata, MatMetadata, MtxMetadata, NetCdfMetadata, OnnxMetadata,
+    OrcMetadata, ParquetMetadata, PdfMetadata, PptxMetadata, SafetensorsMetadata, SqliteMetadata,
     TfliteMetadata, TomlMetadata, VideoMetadata, XmlMetadata, YamlMetadata, ZipMetadata,
     create_minimal_fallback,
 };
@@ -41,6 +41,7 @@ fn parse_result_with_all_metadata() -> ParseResult {
         zip_metadata: Some(create_minimal_fallback::<ZipMetadata>(0)),
         xml_metadata: Some(create_minimal_fallback::<XmlMetadata>(0)),
         html_metadata: Some(create_minimal_fallback::<HtmlMetadata>(0)),
+        jupyter_metadata: Some(create_minimal_fallback::<JupyterMetadata>(0)),
         yaml_metadata: Some(create_minimal_fallback::<YamlMetadata>(0)),
         ini_metadata: Some(create_minimal_fallback::<IniMetadata>(0)),
         pptx_metadata: Some(create_minimal_fallback::<PptxMetadata>(0)),
@@ -96,6 +97,10 @@ fn test_all_metadata_copied_to_output() {
     assert!(output.zip_metadata.is_some(), "zip_metadata not copied");
     assert!(output.xml_metadata.is_some(), "xml_metadata not copied");
     assert!(output.html_metadata.is_some(), "html_metadata not copied");
+    assert!(
+        output.jupyter_metadata.is_some(),
+        "jupyter_metadata not copied"
+    );
     assert!(output.yaml_metadata.is_some(), "yaml_metadata not copied");
     assert!(output.ini_metadata.is_some(), "ini_metadata not copied");
     assert!(output.pptx_metadata.is_some(), "pptx_metadata not copied");

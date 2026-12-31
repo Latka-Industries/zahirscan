@@ -10,6 +10,7 @@ mod epub;
 mod hdf5;
 mod html;
 mod json;
+mod jupyter;
 mod mat;
 mod mtx;
 mod netcdf;
@@ -29,6 +30,7 @@ pub use epub::{extract_epub_metadata, extract_epub_templates};
 pub use hdf5::{extract_hdf5_metadata, extract_hdf5_templates};
 pub use html::{extract_html_metadata, extract_html_templates};
 pub use json::{extract_json_metadata, extract_json_templates};
+pub use jupyter::{extract_jupyter_metadata, extract_jupyter_templates};
 pub use mat::{extract_mat_metadata, extract_mat_templates};
 pub use mtx::{extract_mtx_metadata, extract_mtx_templates};
 pub use netcdf::{extract_netcdf_metadata, extract_netcdf_templates};
@@ -75,6 +77,7 @@ pub fn process(
         FileType::Zarr => structured_zarr(stats, mmap, config),
         FileType::Tetration => structured_tetration(stats, mmap, config),
         FileType::Pickle => structured_pickle(stats, mmap, config),
+        FileType::Jupyter => structured_jupyter(stats, mmap, config),
         _ => unreachable!("structured::process called with {:?}", stats.file_type),
     }
 }
@@ -376,5 +379,22 @@ fn structured_pickle(
         crate::results::PickleMetadata,
         FileType::Pickle,
         extract_pickle_templates(mmap, stats, config)
+    )
+}
+
+fn structured_jupyter(
+    stats: &mut ParseResult,
+    mmap: &Mmap,
+    config: &RuntimeConfig,
+) -> Result<MiningResult> {
+    crate::process_with_metadata!(
+        stats,
+        mmap,
+        config,
+        jupyter_metadata,
+        extract_jupyter_metadata(mmap, stats),
+        crate::results::JupyterMetadata,
+        FileType::Jupyter,
+        extract_jupyter_templates(mmap, stats, config)
     )
 }

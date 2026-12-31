@@ -15,6 +15,8 @@ Code files keep those file facts and may also include a compact structure sketch
 
 HTML files keep existing counts and the body-text path, and may also include a compact structure sketch in `html_metadata`: capped `headings` (`level`, `text`) and `links` (`href`, `text`). Title text joins nested nodes. Empty sketch fields are omitted.
 
+Jupyter notebooks (`.ipynb`) are a first-class type. `jupyter_metadata` records kernelspec / language, cell counts by type, and a compact capped sketch of markdown vs code cells. Notebooks are not executed, and full cell sources are not dumped.
+
 ## Quick start
 
 ```bash
