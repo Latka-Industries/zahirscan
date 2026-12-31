@@ -123,7 +123,7 @@ pub enum ParserCategory {
     Media,      // Image | Video | Audio -> media::process
     Office,     // Docx | Xlsx | Pptx -> office::process
     Structured, // Csv | Html | Json | Epub | Pdf | Parquet | … | Zarr | Tetration | Pickle | Jupyter -> structured::process
-    Models,     // Onnx | Gguf | Tflite | Safetensors -> models::process
+    Models,     // Onnx | Gguf | Tflite | Safetensors | Wasm -> models::process
     Settings,   // Toml | Yaml | Xml | Ini -> settings::process
     Container,  // Zip | Archive | SevenZip -> container::process
     Sqlite,
@@ -203,11 +203,13 @@ pub enum FileType {
     Jupyter,
     /// 7z archive (`.7z`): header-only entry list, sizes, and counts.
     SevenZip,
+    /// WebAssembly module (`.wasm`): header, sections, imports, and exports. Never executed.
+    Wasm,
     #[default]
     Unknown,
 }
 
-const METADATA_NAMES: [&str; 42] = [
+const METADATA_NAMES: [&str; 43] = [
     "Log",
     "JSON",
     "Text",
@@ -249,6 +251,7 @@ const METADATA_NAMES: [&str; 42] = [
     "Pickle",
     "Jupyter",
     "SevenZip",
+    "Wasm",
     "Unknown",
 ];
 
@@ -313,7 +316,8 @@ impl FileType {
                 38 => FileType::Pickle,
                 39 => FileType::Jupyter,
                 40 => FileType::SevenZip,
-                41 => FileType::Unknown,
+                41 => FileType::Wasm,
+                42 => FileType::Unknown,
                 _ => unreachable!("METADATA_NAMES and match arms must stay in sync"),
             })
     }
@@ -349,9 +353,11 @@ impl FileType {
             | FileType::Tetration
             | FileType::Pickle
             | FileType::Jupyter => Some(ParserCategory::Structured),
-            FileType::Onnx | FileType::Gguf | FileType::Tflite | FileType::Safetensors => {
-                Some(ParserCategory::Models)
-            }
+            FileType::Onnx
+            | FileType::Gguf
+            | FileType::Tflite
+            | FileType::Safetensors
+            | FileType::Wasm => Some(ParserCategory::Models),
             FileType::Toml | FileType::Yaml | FileType::Xml | FileType::Ini => {
                 Some(ParserCategory::Settings)
             }
@@ -455,6 +461,8 @@ pub struct ParseResult {
     pub jupyter_metadata: Option<crate::results::JupyterMetadata>,
     /// 7z archive (`.7z`) header-only listing: entries, sizes, and counts.
     pub sevenz_metadata: Option<crate::results::SevenZipMetadata>,
+    /// WebAssembly module (`.wasm`) header, sections, imports, and exports. Never executed.
+    pub wasm_metadata: Option<crate::results::WasmMetadata>,
 }
 
 impl ParseResult {

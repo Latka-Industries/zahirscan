@@ -46,6 +46,7 @@ const FILE_EXTENSION_MAP: &[(&str, FileType)] = file_extension_map! {
     Gguf: "gguf";
     Tflite: "tflite";
     Safetensors: "safetensors";
+    Wasm: "wasm";
     Zarr: "zarr";
     Tetration: "tet";
     Pickle: "pickle";
@@ -151,6 +152,9 @@ pub fn detect_file_type(path: &str) -> FileType {
             if looks_like_sevenz_file(p) {
                 return FileType::SevenZip;
             }
+            if looks_like_wasm_file(p) {
+                return FileType::Wasm;
+            }
             let by_ext = linguist::detect_language_by_extension(p)
                 .ok()
                 .unwrap_or_default();
@@ -170,6 +174,22 @@ pub fn detect_file_type(path: &str) -> FileType {
 
 /// 7z signature bytes (`37 7A BC AF 27 1C`).
 const SEVENZ_MAGIC: [u8; 6] = [0x37, 0x7A, 0xBC, 0xAF, 0x27, 0x1C];
+
+/// WebAssembly magic bytes (`\0asm`).
+const WASM_MAGIC: [u8; 4] = [0x00, 0x61, 0x73, 0x6D];
+
+/// Cheap WASM signature sniff for files whose extension is unknown.
+fn looks_like_wasm_file(path: &Path) -> bool {
+    let mut file = match std::fs::File::open(path) {
+        Ok(f) => f,
+        Err(_) => return false,
+    };
+    let mut magic = [0_u8; 4];
+    match file.read(&mut magic) {
+        Ok(n) if n == magic.len() => magic == WASM_MAGIC,
+        _ => false,
+    }
+}
 
 /// Cheap 7z signature sniff for files whose extension is unknown.
 fn looks_like_sevenz_file(path: &Path) -> bool {

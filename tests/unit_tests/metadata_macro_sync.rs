@@ -15,8 +15,8 @@ use zahirscan::results::{
     DocumentMetadata, EpubMetadata, GgufMetadata, Hdf5Metadata, HtmlMetadata, ImageMetadata,
     IniMetadata, JupyterMetadata, MatMetadata, MtxMetadata, NetCdfMetadata, OnnxMetadata,
     OrcMetadata, ParquetMetadata, PdfMetadata, PptxMetadata, SafetensorsMetadata, SevenZipMetadata,
-    SqliteMetadata, TfliteMetadata, TomlMetadata, VideoMetadata, XmlMetadata, YamlMetadata,
-    ZipMetadata, create_minimal_fallback,
+    SqliteMetadata, TfliteMetadata, TomlMetadata, VideoMetadata, WasmMetadata, XmlMetadata,
+    YamlMetadata, ZipMetadata, create_minimal_fallback,
 };
 use zahirscan::{FileType, OutputMode};
 
@@ -48,6 +48,7 @@ fn parse_result_with_all_metadata() -> ParseResult {
         epub_metadata: Some(create_minimal_fallback::<EpubMetadata>(0)),
         archive_metadata: Some(create_minimal_fallback::<ArchiveMetadata>(0)),
         sevenz_metadata: Some(create_minimal_fallback::<SevenZipMetadata>(0)),
+        wasm_metadata: Some(create_minimal_fallback::<WasmMetadata>(0)),
         code_metadata: Some(CodeMetadata::default()),
         parquet_metadata: Some(ParquetMetadata::default()),
         arrow_ipc_metadata: Some(ArrowIpcMetadata::default()),
@@ -114,6 +115,7 @@ fn test_all_metadata_copied_to_output() {
         output.sevenz_metadata.is_some(),
         "sevenz_metadata not copied"
     );
+    assert!(output.wasm_metadata.is_some(), "wasm_metadata not copied");
     assert!(output.code_metadata.is_some(), "code_metadata not copied");
     assert!(
         output.parquet_metadata.is_some(),

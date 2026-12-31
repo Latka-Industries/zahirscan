@@ -1,14 +1,16 @@
-//! Model file formats: ONNX (`.onnx`), GGUF (`.gguf`), TensorFlow Lite (`.tflite`), and safetensors (`.safetensors`).
+//! Model file formats: ONNX (`.onnx`), GGUF (`.gguf`), TensorFlow Lite (`.tflite`), safetensors (`.safetensors`), and WebAssembly (`.wasm`).
 
 pub mod gguf;
 pub mod onnx;
 pub mod safetensors;
 pub mod tflite;
+pub mod wasm;
 
 pub use gguf::{extract_gguf_metadata, extract_gguf_templates};
 pub use onnx::{extract_onnx_metadata, extract_onnx_templates};
 pub use safetensors::{extract_safetensors_metadata, extract_safetensors_templates};
 pub use tflite::{extract_tflite_metadata, extract_tflite_templates};
+pub use wasm::{extract_wasm_metadata, extract_wasm_templates};
 
 use anyhow::Result;
 use memmap2::Mmap;
@@ -74,6 +76,18 @@ pub fn process(
                 crate::results::SafetensorsMetadata,
                 FileType::Safetensors,
                 extract_safetensors_templates(mmap, stats, config)
+            )
+        }
+        FileType::Wasm => {
+            crate::process_with_metadata!(
+                stats,
+                mmap,
+                config,
+                wasm_metadata,
+                extract_wasm_metadata(mmap, stats, config),
+                crate::results::WasmMetadata,
+                FileType::Wasm,
+                extract_wasm_templates(mmap, stats, config)
             )
         }
         _ => unreachable!("models::process called with {:?}", stats.file_type),

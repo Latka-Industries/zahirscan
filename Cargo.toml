@@ -79,6 +79,7 @@ tempfile = "3.27.0"
 tetration = { version = "0.8.3", default-features = false }
 toml = { version = "1.1.2", features = ["parse", "serde"] }
 tract-tflite = "0.23.0"
+wasmparser = "0.264.0"
 zarrs = "0.23.10"
 zarrs_filesystem = "0.3.9"
 zip = "8.6.0"
