@@ -11,6 +11,8 @@
 
 **0.4.2** drops empty or whitespace-only template patterns (blank lines). Blank-line counts stay in metadata (`blank_line_count`) when the format tracks them.
 
+Code files keep those file facts and may also include a compact structure sketch in `code_metadata`: capped `imports`, `functions`, `types`, and `comments`. Empty sketch fields are omitted.
+
 ## Quick start
 
 ```bash

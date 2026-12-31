@@ -12,7 +12,7 @@ mod stats;
 mod structured;
 
 // Re-export all metadata types for convenience
-pub use code::CodeMetadata;
+pub use code::{CodeFunction, CodeMetadata, CodeType};
 pub use container::{ArchiveEntry, ArchiveMetadata, ZipEntry, ZipMetadata};
 pub use logging::LogMetadata;
 pub use media::{AudioMetadata, ImageMetadata, VideoMetadata};

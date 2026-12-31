@@ -98,4 +98,107 @@ fn code_e2e_json_contains_code_metadata() {
     );
     assert!(meta.get("byte_count").is_some());
     assert!(meta.get("line_count").is_some());
+    assert!(meta.get("imports").is_none());
+    assert!(meta.get("functions").is_none());
+}
+
+#[test]
+fn code_e2e_rust_fixture_structure_sketch() {
+    let path = format!("{}/tests/fixtures/sample.rs", env!("CARGO_MANIFEST_DIR"));
+    let result = extract_zahir::<&str>(
+        path.as_str(),
+        OutputMode::Full,
+        None,
+        None,
+        &OutputSink::Collect,
+    )
+    .expect("extract_zahir");
+    assert_eq!(result.outputs.len(), 1);
+    let meta = result.outputs[0]
+        .code_metadata
+        .as_ref()
+        .expect("code_metadata");
+    assert_eq!(meta.script_type, "rust");
+    assert!(
+        meta.imports.iter().any(|i| i.contains("std::fs::File")),
+        "imports: {:?}",
+        meta.imports
+    );
+    assert!(
+        meta.functions.iter().any(|f| f.name == "open_file"),
+        "functions: {:?}",
+        meta.functions
+    );
+    assert!(
+        meta.types.iter().any(|t| t.name == "Lookup"),
+        "types: {:?}",
+        meta.types
+    );
+    assert!(result.outputs[0].templates.is_empty());
+}
+
+#[test]
+fn code_e2e_python_fixture_structure_sketch() {
+    let path = format!("{}/tests/fixtures/sample.py", env!("CARGO_MANIFEST_DIR"));
+    let result = extract_zahir::<&str>(
+        path.as_str(),
+        OutputMode::Full,
+        None,
+        None,
+        &OutputSink::Collect,
+    )
+    .expect("extract_zahir");
+    let meta = result.outputs[0]
+        .code_metadata
+        .as_ref()
+        .expect("code_metadata");
+    assert_eq!(meta.script_type, "python");
+    assert!(
+        meta.imports.iter().any(|i| i.contains("pathlib")),
+        "imports: {:?}",
+        meta.imports
+    );
+    assert!(
+        meta.types.iter().any(|t| t.name == "Greeter"),
+        "types: {:?}",
+        meta.types
+    );
+    assert!(
+        meta.functions.iter().any(|f| f.name == "load_home"),
+        "functions: {:?}",
+        meta.functions
+    );
+}
+
+#[test]
+fn code_e2e_real_crate_source_has_structure() {
+    let path = format!(
+        "{}/src/results/metadata/code.rs",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    let result = extract_zahir::<&str>(
+        path.as_str(),
+        OutputMode::Full,
+        None,
+        None,
+        &OutputSink::Collect,
+    )
+    .expect("extract_zahir");
+    let meta = result.outputs[0]
+        .code_metadata
+        .as_ref()
+        .expect("code_metadata");
+    assert_eq!(meta.script_type, "rust");
+    assert!(
+        meta.types.iter().any(|t| t.name == "CodeMetadata"),
+        "types: {:?}",
+        meta.types
+    );
+    assert!(
+        meta.functions
+            .iter()
+            .any(|f| f.name == "minimal_fallback" || f.name == "default"),
+        "functions: {:?}",
+        meta.functions
+    );
 }

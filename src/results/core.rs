@@ -105,7 +105,7 @@ pub struct Output {
     pub epub_metadata: Option<EpubMetadata>,
     /// Archive metadata (Mode 2 only, for TAR / tar.gz / tar.bz2 / tar.xz)
     pub archive_metadata: Option<ArchiveMetadata>,
-    /// Code/script metadata (Mode 2 only, for source code files)
+    /// Code/script metadata (Mode 2 only, for source code files). Includes file facts and an optional compact structure sketch.
     pub code_metadata: Option<CodeMetadata>,
     /// Log file metadata (Mode 2 only, for log files)
     pub log_metadata: Option<LogMetadata>,

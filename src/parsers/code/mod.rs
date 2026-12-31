@@ -1,6 +1,8 @@
 //! Code/script metadata: script type (from path/content via linguist + optional shebang), byte count, line count.
 //! Zero-copy extras: BOM, line endings, trailing newline, max line length, blank lines, indentation (single pass).
-//! No tree-sitting, AST, or function analysis.
+//! Compact structure sketch: imports, functions, types, and comment excerpts (language-aware line scan; not a full AST).
+
+mod structure;
 
 use anyhow::Result;
 use memmap2::Mmap;
@@ -9,6 +11,8 @@ use crate::config::RuntimeConfig;
 use crate::parsers::traits::empty_mining_result;
 use crate::parsers::{FileType, ParseResult};
 use crate::results::{CodeMetadata, MiningResult};
+
+use self::structure::extract_code_structure;
 
 /// Byte constants used in zero-copy scan (LF, CR, space, tab, BOM bytes).
 mod bytes {
@@ -253,7 +257,10 @@ fn leading_whitespace(line: &[u8]) -> Option<String> {
     }
 }
 
-/// Extract code metadata: `script_type` (from linguist + optional shebang), `byte_count`, `line_count`, and zero-copy extras.
+/// Extract code metadata: `script_type` (from linguist + optional shebang), `byte_count`, `line_count`,
+/// zero-copy extras, and a compact structure sketch (`imports`, `functions`, `types`, `comments`).
+///
+/// Sketch lists are capped and omitted from JSON when empty. Non-UTF-8 files keep file facts only.
 ///
 /// # Errors
 ///
@@ -265,6 +272,9 @@ pub fn extract_code_metadata(
 ) -> Result<CodeMetadata> {
     let script_type = script_type_from_path_and_content(&stats.file_path, mmap);
     let scan = zero_copy_scan(mmap);
+    let sketch = std::str::from_utf8(mmap)
+        .map(|source| extract_code_structure(source, &script_type))
+        .unwrap_or_default();
     Ok(CodeMetadata {
         script_type,
         byte_count: stats.byte_count,
@@ -275,6 +285,11 @@ pub fn extract_code_metadata(
         max_line_length: scan.max_line_length,
         blank_line_count: scan.blank_line_count,
         indentation: scan.indentation,
+        imports: sketch.imports,
+        functions: sketch.functions,
+        types: sketch.types,
+        comments: sketch.comments,
+        sketch_truncated: sketch.truncated,
     })
 }
 
