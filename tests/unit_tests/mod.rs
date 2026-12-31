@@ -14,6 +14,7 @@ mod metadata_macro_sync;
 mod minimal_fallback;
 mod placeholder_formatting;
 mod serialization;
+mod sevenz_metadata;
 mod should_ignore_path;
 mod sqlite_metadata;
 mod tensor3d;

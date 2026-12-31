@@ -14,9 +14,9 @@ use zahirscan::results::{
     ArchiveMetadata, ArrowIpcMetadata, AudioMetadata, AvroMetadata, CodeMetadata, CsvMetadata,
     DocumentMetadata, EpubMetadata, GgufMetadata, Hdf5Metadata, HtmlMetadata, ImageMetadata,
     IniMetadata, JupyterMetadata, MatMetadata, MtxMetadata, NetCdfMetadata, OnnxMetadata,
-    OrcMetadata, ParquetMetadata, PdfMetadata, PptxMetadata, SafetensorsMetadata, SqliteMetadata,
-    TfliteMetadata, TomlMetadata, VideoMetadata, XmlMetadata, YamlMetadata, ZipMetadata,
-    create_minimal_fallback,
+    OrcMetadata, ParquetMetadata, PdfMetadata, PptxMetadata, SafetensorsMetadata, SevenZipMetadata,
+    SqliteMetadata, TfliteMetadata, TomlMetadata, VideoMetadata, XmlMetadata, YamlMetadata,
+    ZipMetadata, create_minimal_fallback,
 };
 use zahirscan::{FileType, OutputMode};
 
@@ -47,6 +47,7 @@ fn parse_result_with_all_metadata() -> ParseResult {
         pptx_metadata: Some(create_minimal_fallback::<PptxMetadata>(0)),
         epub_metadata: Some(create_minimal_fallback::<EpubMetadata>(0)),
         archive_metadata: Some(create_minimal_fallback::<ArchiveMetadata>(0)),
+        sevenz_metadata: Some(create_minimal_fallback::<SevenZipMetadata>(0)),
         code_metadata: Some(CodeMetadata::default()),
         parquet_metadata: Some(ParquetMetadata::default()),
         arrow_ipc_metadata: Some(ArrowIpcMetadata::default()),
@@ -108,6 +109,10 @@ fn test_all_metadata_copied_to_output() {
     assert!(
         output.archive_metadata.is_some(),
         "archive_metadata not copied"
+    );
+    assert!(
+        output.sevenz_metadata.is_some(),
+        "sevenz_metadata not copied"
     );
     assert!(output.code_metadata.is_some(), "code_metadata not copied");
     assert!(
