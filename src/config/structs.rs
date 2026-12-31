@@ -24,6 +24,8 @@ pub(crate) struct FilterConfig {
     pub ignore_patterns: Vec<String>,
     /// When true, skip any file whose basename starts with `.` (Unix dotfiles). Does not control .`DS_Store` / temp patterns—those come from `ignore_patterns`.
     pub ignore_hidden_files: bool,
+    /// When true, redact likely secrets in templates, examples, and cheap metadata strings at output emission.
+    pub redact_secrets: bool,
 }
 
 impl Default for FilterConfig {
@@ -41,6 +43,7 @@ impl Default for FilterConfig {
                 "~$*".into(),
             ],
             ignore_hidden_files: true,
+            redact_secrets: false,
         }
     }
 }

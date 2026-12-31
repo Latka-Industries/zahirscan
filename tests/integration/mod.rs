@@ -6,6 +6,7 @@ mod fixtures_e2e;
 mod html_e2e;
 mod jupyter_e2e;
 mod pem_e2e;
+mod secret_redaction_e2e;
 mod sevenz_e2e;
 mod sqlite_e2e;
 mod wasm_e2e;

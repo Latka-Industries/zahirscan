@@ -39,6 +39,11 @@
 //! emits one result per file. `Zarr` store roots (`.zarr`) stay a single store and
 //! are not walked as files. Existing `[filter]` ignore rules still apply.
 //!
+//! Secret redaction is opt-in (`RuntimeFlags::redact_secrets` or CLI `-s` /
+//! `--redact-secrets`). When enabled, likely secrets in template patterns, examples,
+//! and cheap metadata strings are replaced with `[REDACTED]` at output emission.
+//! Default JSON is unchanged. Path redaction (`-r`) still only rewrites `source`.
+//!
 //! # Main Workflow
 //!
 //! 1. **Phase 1**: Initial file scan to collect statistics and prepare for processing
