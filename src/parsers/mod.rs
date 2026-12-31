@@ -10,6 +10,7 @@ mod media_helpers;
 pub mod models;
 mod office;
 pub mod settings;
+mod sketch;
 pub mod sqlite;
 pub mod structured;
 pub mod text;

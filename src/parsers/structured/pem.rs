@@ -10,6 +10,7 @@ use chrono::{SecondsFormat, TimeZone, Utc};
 use x509_parser::prelude::{ASN1Time, FromDer, GeneralName, X509Certificate};
 
 use crate::parsers::ParseResult;
+use crate::parsers::sketch::nonempty_trimmed;
 use crate::results::{PemBlock, PemMetadata};
 
 /// Maximum block rows emitted in `pem_metadata.blocks`.
@@ -135,8 +136,8 @@ fn parse_der_certificate(der: &[u8]) -> Option<PemBlock> {
     let sans = certificate_sans(&cert);
     Some(PemBlock {
         label: "CERTIFICATE".to_string(),
-        subject: nonempty(cert.subject().to_string()),
-        issuer: nonempty(cert.issuer().to_string()),
+        subject: nonempty_trimmed(cert.subject().to_string()),
+        issuer: nonempty_trimmed(cert.issuer().to_string()),
         not_before: Some(format_asn1_time(&cert.validity().not_before)),
         not_after: Some(format_asn1_time(&cert.validity().not_after)),
         sans: if sans.is_empty() { None } else { Some(sans) },
@@ -166,7 +167,7 @@ fn format_general_name(name: &GeneralName<'_>) -> Option<String> {
         GeneralName::RFC822Name(email) => Some((*email).to_string()),
         GeneralName::URI(uri) => Some((*uri).to_string()),
         GeneralName::IPAddress(bytes) => format_ip(bytes),
-        GeneralName::DirectoryName(dn) => nonempty(dn.to_string()),
+        GeneralName::DirectoryName(dn) => nonempty_trimmed(dn.to_string()),
         GeneralName::RegisteredID(oid) => Some(oid.to_string()),
         _ => None,
     }
@@ -188,15 +189,6 @@ fn format_asn1_time(time: &ASN1Time) -> String {
         || time.to_string(),
         |dt| dt.to_rfc3339_opts(SecondsFormat::Secs, true),
     )
-}
-
-fn nonempty(value: String) -> Option<String> {
-    let trimmed = value.trim();
-    if trimmed.is_empty() {
-        None
-    } else {
-        Some(trimmed.to_string())
-    }
 }
 
 crate::no_template_mining!(

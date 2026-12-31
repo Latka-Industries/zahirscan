@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Opt-in secret redaction** ([THI-955](https://linear.app/thicclatka/issue/THI-955)): `-s` / `--redact-secrets` (and `[filter] redact_secrets = true`) replace likely secrets in `templates[].pattern`, `templates[].examples[*]`, and cheap metadata strings (EML headers, HTML title/links, Jupyter cell previews) with `[REDACTED]`. Detection is deterministic (emails, password/token assignments, Bearer tokens, `sk-` / `AKIA` keys, JWTs, PEM blocks). Default output is unchanged. Path redaction (`-r`) still only rewrites `source` and combines independently. Crate version stays **0.4.2**.
 - **JSON nested path detail** ([THI-954](https://linear.app/thicclatka/issue/THI-954)): JSON `pattern` strings still collapse nested objects and arrays to `{N keys}` / `[N items]`. Templates may now include optional `nested_paths` (dotted keys such as `user.name`, `tags[]`, `orders[].sku`) with example values. Empty `nested_paths` is omitted so flat JSON cards stay unchanged. Nested walk is capped at depth 4. `--redact-secrets` also redacts nested-path examples. Crate version stays **0.4.2**.
 
+### Changed
+
+- **Post-0.5 cleanup**: shared sketch helpers for whitespace collapse, char-safe truncation, and empty-string omission; one magic-byte sniff for extensionless 7z/WASM; metadata-only Jupyter/code template stubs use `no_template_mining!`. JSON schema, CLI flags, default output, and file-type detection are unchanged. Crate version stays **0.4.2**.
+
 ## [0.4.2] - 2026-12-30
 
 Patch release: drop useless empty-pattern templates. No JSON schema field changes.

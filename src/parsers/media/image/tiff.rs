@@ -87,20 +87,14 @@ pub fn extract_bit_depth(tiff_data_ref: &[u8]) -> Option<u32> {
     let is_little_endian = &tiff_data_ref[0..2] == TIFF_LE_SIGNATURE;
 
     // Read IFD offset (bytes 4-7)
-    let ifd_offset = match read_u32_safe(tiff_data_ref, 4, is_little_endian) {
-        Some(offset) => offset as usize,
-        None => return None,
-    };
+    let ifd_offset = read_u32_safe(tiff_data_ref, 4, is_little_endian)? as usize;
 
     // Try to read IFD entry count and look for BitsPerSample tag (258)
     if ifd_offset + 2 > tiff_data_ref.len() {
         return None;
     }
 
-    let entry_count = match read_u16_safe(tiff_data_ref, ifd_offset, is_little_endian) {
-        Some(count) => count as usize,
-        None => return None,
-    };
+    let entry_count = read_u16_safe(tiff_data_ref, ifd_offset, is_little_endian)? as usize;
 
     // Each IFD entry is 12 bytes: 2 bytes tag, 2 bytes type, 4 bytes count, 4 bytes value/offset
     let entry_start = ifd_offset + 2;

@@ -5,6 +5,10 @@ use serde::{Deserialize, Serialize};
 
 use crate::results::MinimalFallback;
 
+fn is_false(v: &bool) -> bool {
+    !*v
+}
+
 /// Named function or method in a [`CodeMetadata`] structure sketch.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, Serialize)]
 pub struct CodeFunction {
@@ -69,7 +73,7 @@ pub struct CodeMetadata {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub comments: Vec<String>,
     /// True when a sketch list hit its cap or the scan stopped at the byte limit
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[serde(default, skip_serializing_if = "is_false")]
     pub sketch_truncated: bool,
 }
 

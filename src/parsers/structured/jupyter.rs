@@ -5,9 +5,9 @@
 use anyhow::{Context, Result};
 use serde_json::Value;
 
-use crate::config::RuntimeConfig;
-use crate::parsers::{ParseResult, traits::empty_mining_result};
-use crate::results::{JupyterCellSketch, JupyterMetadata, MiningResult};
+use crate::parsers::ParseResult;
+use crate::parsers::sketch::truncate_chars_flagged;
+use crate::results::{JupyterCellSketch, JupyterMetadata};
 
 /// Max cells kept in the compact sketch.
 const MAX_CELLS: usize = 32;
@@ -100,18 +100,10 @@ pub fn extract_jupyter_metadata(content: &[u8], stats: &ParseResult) -> Result<J
     })
 }
 
-/// Jupyter notebooks: metadata only, no template mining and no kernel execution.
-///
-/// # Errors
-///
-/// Currently always returns [`Ok`].
-pub fn extract_jupyter_templates(
-    _content: &[u8],
-    stats: &ParseResult,
-    _config: &RuntimeConfig,
-) -> Result<MiningResult> {
-    Ok(empty_mining_result(stats))
-}
+crate::no_template_mining!(
+    extract_jupyter_templates,
+    "Jupyter notebooks are metadata-only; cells are not mined and kernels are not executed."
+);
 
 /// Collect nbformat 4 `cells`, or flatten nbformat 3 `worksheets[].cells`.
 fn collect_cells(root: &Value) -> Vec<&Value> {
@@ -128,18 +120,19 @@ fn collect_cells(root: &Value) -> Vec<&Value> {
         .collect()
 }
 
-/// Join a cell `source` that may be a string or an array of strings.
-fn cell_source(cell: &Value) -> String {
+/// First non-empty source line, capped. Returns whether the preview was shortened.
+fn cell_preview(cell: &Value) -> (Option<String>, bool) {
     match cell.get("source") {
-        Some(Value::String(s)) => s.clone(),
-        Some(Value::Array(parts)) => parts.iter().filter_map(Value::as_str).collect(),
-        _ => String::new(),
+        Some(Value::String(s)) => preview_first_line(s),
+        Some(Value::Array(parts)) => {
+            let source: String = parts.iter().filter_map(Value::as_str).collect();
+            preview_first_line(&source)
+        }
+        _ => (None, false),
     }
 }
 
-/// First non-empty source line, capped. Returns whether the preview was shortened.
-fn cell_preview(cell: &Value) -> (Option<String>, bool) {
-    let source = cell_source(cell);
+fn preview_first_line(source: &str) -> (Option<String>, bool) {
     let Some(line) = source.lines().map(str::trim).find(|l| !l.is_empty()) else {
         return (None, false);
     };
@@ -147,11 +140,6 @@ fn cell_preview(cell: &Value) -> (Option<String>, bool) {
 }
 
 fn cap_preview(text: &str) -> (Option<String>, bool) {
-    let count = text.chars().count();
-    if count <= MAX_PREVIEW_CHARS {
-        (Some(text.to_string()), false)
-    } else {
-        let truncated: String = text.chars().take(MAX_PREVIEW_CHARS).collect();
-        (Some(truncated), true)
-    }
+    let (preview, truncated) = truncate_chars_flagged(text, MAX_PREVIEW_CHARS);
+    (Some(preview), truncated)
 }

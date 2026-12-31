@@ -8,7 +8,6 @@ use anyhow::Result;
 use memmap2::Mmap;
 
 use crate::config::RuntimeConfig;
-use crate::parsers::traits::empty_mining_result;
 use crate::parsers::{FileType, ParseResult};
 use crate::results::{CodeMetadata, MiningResult};
 
@@ -356,18 +355,10 @@ fn script_type_from_shebang(shebang: &str) -> Option<String> {
     Some(normalized.to_string())
 }
 
-/// Code files: metadata only, no template mining.
-///
-/// # Errors
-///
-/// Currently always returns [`Ok`].
-pub fn extract_code_templates(
-    _content: &[u8],
-    stats: &ParseResult,
-    _config: &RuntimeConfig,
-) -> Result<MiningResult> {
-    Ok(empty_mining_result(stats))
-}
+crate::no_template_mining!(
+    extract_code_templates,
+    "Code files are metadata-only; structure is reported in the sketch, not templates."
+);
 
 /// Extract metadata and templates for code/script; single file type in this module.
 ///
